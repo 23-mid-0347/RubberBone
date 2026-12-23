@@ -51,6 +51,10 @@ Use Git, an isolated Python environment and a dependency lockfile. Separate note
 
 **Done when** a fresh terminal can load the intended environment and identify the compute device. No cloud account is needed.
 
+**Status: complete — 2026-12-23.** Local environment verified on a MacBook Air with Apple M5, 16 GB RAM, macOS 26.7.2 and native arm64 Python. Python 3.12.16 is pinned in `.python-version` and isolated in `.venv`. Installed PyTorch 2.16.0 and torchvision 0.29.2; dependencies are recorded in `pyproject.toml` and resolved in a valid `uv.lock`. `uv sync --locked --offline` passed. Both `torch.backends.mps.is_built()` and `torch.backends.mps.is_available()` returned `True`. CPU and MPS tensor calculations each returned the expected result, 14.0. The runtime check passed outside the execution sandbox after a sandboxed initialization failure.
+
+Startup and device-selection commands are documented in `README.md`. Git is initialized on `main`, tracking `origin/main`; ignore rules were verified for `.env`, `.venv`, data and artifacts. Setup files remain uncommitted. No spending, dataset downloads or training occurred. No experiment seed has been selected yet; record it with the first experiment. Milestone 1 has not started and requires the owner's direction.
+
 ### 1 · Establish the data contract
 
 First task — obtain the official metadata CSV when ready. Handwrite a small audit that prints headers, row count, unique patients, missing IDs and ten most frequent raw AO strings with both image and patient counts. Report image and patient counts separately. No neural network needed yet.
@@ -169,3 +173,5 @@ Update only when requested. Record actual outcomes and unresolved issues. If lab
 | Stage | Decision or evidence | Next step when requested |
 |---|---|---|
 | Scope agreed | Personal ML portfolio, zero initial spend, curated cases, owner-led implementation. No dataset audit or training yet. | Local environment and metadata audit |
+
+| 0 · Local setup complete · 2026-12-23 | Python 3.12.16; PyTorch 2.16.0; torchvision 0.29.2; Apple M5 / 16 GB / macOS 26.7.2 / arm64. MPS built and available; CPU and MPS calculations passed. Locked environment and ignore rules verified. Artifacts: `.python-version`, `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`. No experiments to repeat. | Wait for owner direction before milestone 1; no data audit, download or training started. |
