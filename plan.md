@@ -13,15 +13,20 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 
 ## Working scope
 
-A student studies a curated X-ray, picks a category and optionally marks a location. After submission, show the reference annotation, their answer, the model result or abstention, and an optional heatmap. The student can ask about a result, inspect errors and revisit difficult cases. Keep reference labels visible even when model advice is withheld. Use the classifier only on the population it was evaluated on.
+**Approved architecture — two independently trained classifiers.** The input is one unseen, in-scope pediatric wrist radiograph from the curated collection. Both models use pixels only. No prior fracture status, reference box, filename or metadata goes into prediction or routing.
+
+1. Stage 1 predicts visible fracture on this view. A confident negative returns “no visible fracture on this view”. An uncertain result withholds advice. Both stop here.
+2. A confident positive goes to Stage 2 for subtype classification. Return the supported subtype or “fracture predicted, subtype withheld”. Retain the positive Stage 1 result when Stage 2 abstains. An unsupported pattern can still score highly, so test rejection explicitly before offering subtype advice on mixed cases.
+
+The student answers visibility first and can then select a subtype or mark a location. After submission show the reference, student answer, stage outcomes and optional stage-specific heatmap. Keep reference labels visible when advice is withheld. Localization and a shared backbone remain optional future experiments. Curated educational use only. No uploads.
 
 The smallest useful demo ends at milestone 8. Milestones 9–12 add the chatbot, release and portfolio evidence. The measures below support honest evaluation. A novel finding is optional.
 
 ## Model evaluation question
 
-**Primary question.** On held-out pediatric wrist radiographs with a visible, annotated fracture and a defensible subtype label, does withholding low-confidence model answers reduce errors while preserving coverage across subtypes? Do differences persist on images without casts or hardware?
+**Primary question.** How well does the full pipeline identify visible fractures and correctly subtype supported cases when fracture status is unknown at entry? How does withholding uncertain predictions affect errors and subtype coverage?
 
-**Primary endpoint.** At a single threshold chosen to answer about 80% of calibration cases, report the gap between highest and lowest true-subtype coverage in percentage points. Always show the actual class counts, coverage, error among answered cases and overall coverage alongside the gap. Compare with answering every case and random withholding at matched coverage. A trivial model that skips a difficult class can appear excellent. The 80% target is an experimental choice, not a clinical threshold. Show the full risk versus coverage curve as secondary evidence.
+**Proposed endpoints pending milestone 1 agreement.** Report Stage 1 sensitivity and specificity on the full eligible visibility cohort, including explicit abstention counts. For each supported subtype report correct final predictions divided by all eligible true cases of that subtype, including upstream misses and abstentions in the denominator. Also report final subtype coverage (any subtype issued divided by all such cases), error among answered cases and the highest minus lowest coverage gap. Compare against no confidence withholding and random withholding at matched coverage. The original 80% coverage target is an exploratory calibration target. Report achieved coverage even if routing makes the target unreachable.
 
 **Secondary questions.** Are confident mistakes associated with casts, text markers, projection or poor overlap between attribution and fracture boxes? Does a feedback interface help learners challenge incorrect advice? The last question needs new participant data. The dataset alone cannot answer it.
 
@@ -57,17 +62,21 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 
 ### 1 · Establish the data contract
 
-First task — obtain the official metadata CSV when ready. Handwrite a small audit that prints headers, row count, unique patients, missing IDs and ten most frequent raw AO strings with both image and patient counts. Report image and patient counts separately. No neural network needed yet.
+**In progress.** Metadata and XML counts are audited below. Next, derive two eligibility tables from the full joined `audit` in `notebooks/01_metadata_audit.ipynb`. Keep raw values and exclusion reasons.
 
 - Record release, file checksum, license, attribution and permitted display before redistributing examples. Check free disk for archives, extracted files and checkpoints. Keep originals immutable. Start with metadata and a few matched examples.
 - Confirm ID, study, view, laterality, age, cast, metal, uncertainty, visibility and AO field encodings. Inspect blanks and strings such as zero before converting to booleans. Verify image-to-annotation joins, duplicate hashes and conflicting labels. Filenames and metadata can leak answers. Feed pixels only.
 - Build a versioned mapping table with raw code, verified definition, reference, inclusion reason and reviewer. Ask a qualified pediatric imaging reviewer to confirm meanings. A friend in prosthetics can validate the exercise design. Never force buckle and greenstick apart if the code groups them.
-- Start with one visible annotated fracture, one unambiguous code and no uncertain diagnosis. Inspect multi-code, missing-box and multi-view records separately. Missing code does not mean normal. Do not train a general fracture detector from a fracture-only cohort.
-- Produce an inclusion flow, patient counts per subtype × cast × projection and a random contact sheet with transformed boxes. Select 2–4 supported categories, preferably at least three. If code meanings remain unresolved, predict named code groups only. If support collapses, use localization with subtype-stratified detection errors where possible. If casts are sparse, use projection as the secondary comparison. Document any change before training.
+- Stage 1 starts with all 20,327 views. The 13,550 with fracture boxes are candidate positives, including multiple injuries and unsupported or missing AO codes. The 6,777 without boxes are candidate negatives for visible annotation only. A blank AO code cannot establish normality. Audit the 773 zero-box views with AO codes and 165 boxed views without AO separately. Compare other views from the same study without copying labels across views. Review matched examples with and without boxes.
+- Propose setting aside explicitly uncertain rows in both stages. Cross-tab visibility, AO availability and uncertainty with patient and image counts. Check support by age, cast, metal, projection and initial versus later exams. Agree on eligibility and treatment of ambiguous cases before accepting either cohort.
+- Stage 2 provisional subset of eligible positives: one fracture box, exactly one supported radius-specific code, frontal or lateral view, no metal tag, both cast states. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
+- Produce separate inclusion flows and patient counts by label × cast × projection. Verify box overlays after transformations. Review definitions and feasibility before freezing classes. Use named code groups if clinical confirmation is unavailable. Define a rejection strategy and evaluation set for known unsupported fractures and false-positive referrals. Consider an explicit other category only with defensible labels. If rejection is unreliable, restrict subtype use to evaluated curated cases and report the limitation.
 
-**Gate.** Agree on a label dictionary, target population, reviewer limitations and precision goals. Rough planning example — 100 independent test patients per class gives about ±8 percentage points around 80% coverage under a simple binomial approximation. A gap is less precise. Report sparse strata as descriptive with intervals. Do not manufacture sample size by counting views.
+**Gate.** Agree on both label dictionaries, routing and rejection criteria, target population, reviewer limitations and precision goals. Rough planning example — 100 independent test patients per class gives about ±8 percentage points around 80% coverage under a simple binomial approximation. A gap is less precise. Report sparse strata as descriptive with intervals. Do not manufacture sample size by counting views.
 
 ### 2 · Prevent leakage and create a reproducible benchmark
+
+- Use one shared patient partition for both stages, including calibration, test and practice. Derive stage subsets within partitions. Never train either model on a patient held out for the other. Preserve the same input view for end-to-end scoring. Check patient support per stage and document separate baseline results.
 
 - Choose one eligible view per patient for a simple primary analysis using a fixed rule independent of scores, such as earliest eligible study then seeded random eligible view. Log selection bias. For a secondary all-view analysis aggregate or resample by patient.
 - Split by patient before augmentation. Proposed proportions are 65% train, 15% model validation, 10% calibration and threshold selection, 10% final test. Adjust for counts before freezing. Save manifests, seed and checksums. Check disjoint IDs, duplicates, missing classes and site-specific shortcuts. Stop on leakage. Never tune on test examples.
@@ -76,7 +85,9 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 **Gate.** Manually reconcile several images and codes. Freeze the split and exclusions. Keep a separate practice pool for the eventual app.
 
-### 3 · Handwrite the first CNN on the M5
+### 3 · Handwrite both CNNs on the M5
+
+- Train and validate the binary CNN first, then a separate subtype CNN on reference-eligible positives. Apply the checks below to each. Test routing on validation cases including negatives, uncertain outputs and unsupported injuries.
 
 - Use a pinned Python environment and PyTorch. Confirm MPS availability and CPU fallback. Begin at 224 pixels, float32, batch 4–8, zero loader workers, lazy image loading. These are starting guesses. Measure step time and memory before a full run. Reduce batch first on memory pressure. Try higher resolution on validation if details disappear.
 - Sketch a compact randomly initialized CNN with convolution, activation, pooling and a final class head. For one mutually exclusive class per case, use raw logits with cross-entropy and integer targets. Apply softmax only when probabilities are needed.
@@ -88,6 +99,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 ### 4 · Save, reload and recover
 
+- Version both models separately and record the compatible pair, preprocessing, label maps and routing configuration. Check CPU reload for each and reproduce the complete decision path.
+
 - Handwrite separate best-validation and latest-resume checkpoints. Store model state, architecture arguments, class order, normalization, resize, mapping and split versions, epoch and metrics. For resume also store optimizer, scheduler, random states and any precision scaler. Save atomically and retain the previous good file.
 - Restart in a fresh process, reconstruct the network, load trusted weights on CPU, switch to evaluation mode and compare logits for a fixed example within a recorded numerical tolerance. Confirm class order. Resume one short run and check epoch and learning rate. Save calibrated temperature, threshold and model hash together after calibration. Never silently load a mismatched model.
 - Preserve a short model card listing intended use, exclusions, uncertainty and known failures. Archive the environment lockfile and run configuration. Keep an offline backup.
@@ -96,16 +109,20 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 ### 5 · Evaluate reliability and model errors
 
-- Freeze the classifier. On the calibration partition fit a positive temperature to logits by minimizing negative log likelihood. Compare reliability plots, Brier score, log loss and calibration error with documented bins. Calibration does not guarantee useful ranking. In binary classification temperature scaling preserves the confidence ranking, so matched-coverage selections may be identical.
-- Select a global maximum-probability cutoff for approximately 80% coverage on calibration cases. Document ties. Freeze policy before test. Never set thresholds using true test classes.
+- Evaluate Stage 1 on all eligible views under the frozen sampling rule, Stage 2 independently on reference-eligible positives regardless of Stage 1 results, and the pipeline from pixels using predicted routing. Report false positives, missed fractures, both abstention rates, wrong subtypes, and unsupported referrals receiving a supported label. Separate unknown reference labels from known unsupported cases. Report binary metrics before withholding and among answers with coverage.
+
+- Freeze both classifiers. For each stage on its calibration subset fit a positive temperature to logits by minimizing negative log likelihood. Compare reliability plots, Brier score, log loss and calibration error with documented bins. Calibration does not guarantee useful ranking. In binary classification temperature scaling preserves the confidence ranking, so matched-coverage selections may be identical.
+- Choose Stage 1 negative and positive thresholds with a withholding region, then calibrate the Stage 2 acceptance rule and assess joint coverage on calibration data. Document ties. Freeze policy before test. Never set thresholds using true test classes.
 - Report per true class total, answered, withheld, wrong among answered, coverage and error. With zero answered, error is undefined. Include overall coverage, macro recall with abstentions counted as misses, accepted-case error, coverage gap and patient bootstrap intervals. Recompute the gap in each bootstrap sample. Keep random withholding comparisons reproducible. Report failures to improve.
 - Compare the same frozen policy on cast-free and hardware-free cases and across views. Report counts and class mix. Cast use, disease severity and follow-up timing can be confounded. Avoid causal claims. Reserve the test set for a single locked analysis. Changes after seeing results are exploratory.
-- For the explainability audit, compute predicted-class Grad-CAM on correct and wrong cases. Measure peak-inside-box rate and fraction of heatmap mass in the box against box-area and center baselines. Check alignment after padding. Include failures and a model-weight randomization sanity check. Expert boxes are approximate. A plausible map cannot prove the model used a clinical feature.
+- For boxed positives only in the localization audit, compute predicted-class Grad-CAM on correct and wrong cases. Measure peak-inside-box rate and fraction of heatmap mass in the box against box-area and center baselines. Check alignment after padding. Include failures and a model-weight randomization sanity check. Expert boxes are approximate. A plausible map cannot prove the model used a clinical feature.
 - For a paired text-marker experiment, compare score changes after masking marked text versus equally sized control regions outside fracture boxes. Inspect artifacts. Do not use expert boxes or test annotations as deployed model inputs. Keep cast removal outside the initial scope.
 
 **Gate.** Produce the coverage table, risk–coverage curve, confusion matrix, subgroup counts, calibration plots and an error gallery. State what the evidence fails to support. No clinical claims.
 
 ### 6 · Package inference
+
+- Bundle the two model versions and frozen routing policy. Test negative, Stage 1 abstention, supported subtype and Stage 2 abstention paths. Distinguish skipped stages from abstentions. Never use the reference label to trigger inference.
 
 - Use a single preprocessing function for evaluation and inference. Bundle the checkpoint, class map, image configuration, temperature, abstention policy and model version. Validate compatibility before serving.
 - Start with precomputed predictions for curated practice cases to avoid hosting a GPU. Keep a local CPU path for reproducing them. Store case ID, version, class scores, abstention flag and optional heatmap. Keep model outputs separate from annotations.
@@ -114,6 +131,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 **Done when** a fresh process reproduces a saved result within a documented tolerance, including class order and abstention. Missing artifacts produce a clear error.
 
 ### 7 · FastAPI, storage and attempts
+
+- Store both stage versions, routing outcome, student visibility and optional subtype separately. Expose only appropriate results after submission. Allow absent reference subtypes.
 
 - Start locally with SQLite or local PostgreSQL. Keep approved images outside the public directory and serve by opaque ID. Use migrations and separate cases, annotations, model versions, predictions, attempts, conversations, messages and reference passages. Add local PostgreSQL with pgvector when useful for retrieval.
 - Define typed request and response schemas. GET /cases lists eligible cases. GET /cases/{id} supplies a neutral image and allowed options. Never expose labels through filenames, paths, metadata or the options order. POST /attempts records the student's answer, optional normalized coordinates and confidence before revealing the reference. Use an idempotency key to avoid duplicate attempts.
@@ -124,6 +143,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 ### 8 · Practice interface, only when delegated
 
+- Present visibility first, then conditional subtype choices. Demonstrate a negative, positive with subtype, and both withholding paths. Avoid implying a normal wrist from a negative view.
+
 - Proposed stack is React, TypeScript and Vite. Agree on the API contract before UI work. Build case browser, viewer, category selector, submit action, comparison and progress. Include zoom, pan, keyboard access and loading, empty and failure states.
 - Store marks in original image coordinates or normalized fractions. Check alignment after zoom and resize. Give reference boxes and model heatmaps independent toggles and distinct labels. Display uncertainty without implying a heatmap proves a diagnosis. Allow review of cases the model skipped.
 - Keep the first demo usable with chat disabled. Prevent answer leakage before submission and separate the practice pool from the locked evaluation set.
@@ -131,6 +152,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 **Done when** a learner can complete, review and revisit one correct, one incorrect and one abstained example where available. Clearly mark synthetic UI fixtures.
 
 ### 9 · Build the chatbot around saved evidence
+
+- Ground explanations in stage-specific evidence. A skipped stage has no prediction. A withheld subtype must stay hidden while the issued visibility result remains available.
 
 - Begin with deterministic answer templates and fixtures. Add a local model only after checking memory and speed on the M5. Run it separately from training. If resources are tight, keep searchable evidence and templates available. Never require paid inference.
 - POST /chat accepts an authorized attempt ID, conversation ID and question. Resolve user, case and model version on the server. Limit question length, history and tool calls. Keep each conversation tied to its case. A new case starts a fresh context.
@@ -142,6 +165,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 ### 10 · Hybrid retrieval and grounded explanations
 
+- Index visibility, subtype definitions and scope limitations separately so retrieval matches the question and available evidence.
+
 - Build a small library of permitted, reviewed educational references. Record title, author, version, section, page, URL, reuse terms and review status. Keep dataset labels, model outputs and medical references distinct. Exclude unreviewed content from answers.
 - Extract text and inspect tables, headings and OCR errors. Chunk by section with stable IDs. Store a content hash, embedding model and dimension. Re-index changed sources and remove stale chunks. Start with keyword search, add local embeddings and vector retrieval, then combine ranks with reciprocal rank fusion. Add reranking only if evaluation shows a benefit.
 - Keep a fixed set of questions with expected sources, including synonyms, exact codes and unanswerable questions. Compare keyword, vector and hybrid retrieval using recall at k. Check citation support separately from retrieval. If retrieval fails, inspect the retrieved passages before changing prompts.
@@ -151,6 +176,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 
 ### 11 · Chat integration and quality checks
 
+- Check every routing outcome across UI and chat, including false positives, missed fractures and unsupported cases. Verify no skipped or withheld prediction leaks.
+
 - Add a case-linked conversation panel when delegated. Show citations, retry, cancellation and unavailable states. Begin with complete responses. Stream later if helpful, handling cancellation and duplicate messages. Keep sources accessible beside the answer.
 - Maintain regression examples for incorrect predictions, abstentions, wrong-case IDs, unauthorized history, prompt injection, invalid tool arguments, missing references, timeouts and stale model versions. Record tool selection, numeric accuracy, citation support, leakage failures and latency. Use synthetic examples for traces.
 - Optional extensions include LangGraph for branching workflows, MCP for reusing read-only tools and tracing through local logs. Reconsider hosted tracing only if cost and data restrictions permit it. Add one component at a time.
@@ -158,6 +185,8 @@ First task — obtain the official metadata CSV when ready. Handwrite a small au
 **Done when** a student can ask follow-ups, switch cases without context leakage and recover from a failed request. Review wrong answers before release.
 
 ### 12 · Deployment and resume evidence
+
+- Document both model versions, joint routing, stage-specific and end-to-end results, and limitations. Smoke-test the complete pipeline locally before any release.
 
 - Package FastAPI and the Vite build for a local release. Document startup, configuration, migrations and rollback. Use Docker if useful. Run checks on small synthetic fixtures in CI. Keep the full dataset and private artifacts out of the build.
 - Before public deployment verify current free quotas, billing requirements, permitted image redistribution, memory, storage persistence and access controls. Use only approved assets. A precomputed demo can serve results without hosted training. If free hosting cannot support chat, keep generation local and label the hosted fallback accurately. Never expose the laptop's local model endpoint publicly.
@@ -174,8 +203,8 @@ Update only when requested. Record actual outcomes and unresolved issues. If lab
 |---|---|---|
 | Scope agreed | Personal ML portfolio, zero initial spend, curated cases, owner-led implementation. No dataset audit or training yet. | Local environment and metadata audit |
 | 0 · Local setup complete · 2026-12-23 | Python 3.12.16; PyTorch 2.16.0; torchvision 0.29.2; Apple M5 / 16 GB / macOS 26.7.2 / arm64. MPS built and available; CPU and MPS calculations passed. Locked environment and ignore rules verified. Artifacts: `.python-version`, `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`. No experiments to repeat. | Wait for owner direction before milestone 1; no data audit, download or training started. |
-
 | 1 · Metadata and annotation audit in progress | Owner downloaded official v2 CSV and annotation archive and ran notebook audit; results and continuation notes below. No classes or split frozen. | Visual review of matched X-rays and boxes, then label dictionary review. |
+| 1 · Two-stage architecture approved | Supersedes subtype-only scope. Affects eligibility tables, split manifests, notebooks, checkpoints, calibration, inference, evaluation and app results. Prior audit remains valid. No trained experiments to repeat. | Audit Stage 1 reference labels and recount Stage 2 support before milestone 2. |
 
 ### Milestone 1 continuation notes
 
@@ -212,14 +241,14 @@ Owner uses Jupyter notebooks for the entire ML workflow and writes audit/ML code
 - Do not infer separate greenstick and buckle classes from these distal M/2.1 codes. Preserve unusual spellings such as `72B(b)` versus `72B.(b)` until reviewed. Qualified imaging reviewer confirmation is still outstanding.
 - No classes, inclusion rule, split, training or evaluation results frozen. No experiments need repeating; only audit cells were rerun after delimiter correction. No model artifacts exist.
 
-**Next authorized guidance**
+**Earlier visual review guidance**
 
 Select a small reproducible visual-review sample of distinct patients across the five leading codes, with cast/projection variety and both one/two-box examples for both-bone codes where available. Obtain matching original PNGs, overlay XML boxes in notebook and inspect geometry/labels. This is exploratory inspection, not a benchmark split. Subsequently, owner downloaded `data/raw/images_part1.zip`; it contains 5,031 PNGs (see latest progress below). Check disk space before archive download. Do not infer which archive contains a file solely from a filename without checking archive membership.
 
 Still outstanding: local CSV/archive checksums and provenance/license/attribution record; explicit export semantics where unavailable; remaining metadata audit (age, study, spacing, manufacturer and osteopenia); duplicates by image hash once images are available; visual joins and box alignment; reviewer-backed mapping; inclusion flow and subtype × cast × projection patient support. Keep case-level outputs and images out of Git and external AI providers. Zero spending remains in force.
 
 
-### Latest handoff: visual-review tooling checked; classes remain provisional
+### Earlier subtype audit: visual-review tooling checked; classes remain provisional
 
 Owner explicitly delegated notebook edits to automate review-table handling and support counts, then requested this progress update. They otherwise continue to write ML code and use Jupyter. No next milestone, training, further downloads or class freezing authorized by this update.
 
@@ -233,4 +262,6 @@ Owner explicitly delegated notebook edits to automate review-table handling and 
 - `support_counts(frame)` computes unique images and patients by raw AO × raw cast × projection with readable tag/view labels. `support_all` covers all provisional candidate_boxes (117 observed strata); `support_one_box` covers one_box_candidates (107 observed strata). Displays focus on the five leading codes. Counts use the full metadata/annotation pool, not the 47-image sample. Patients overlap across strata; never sum stratum counts as distinct people. Missing combinations are not materialized as zero rows.
 - Current interpretation: substantial support for radial metaphyseal raw codes, smaller SH-II support, repeated views/follow-ups, and both-bone codes whose single string/box does not guarantee one fracture. Patient-level counts, treatment/view confounding and reviewer-backed mappings remain essential. No defensible final clinical classes selected yet.
 
-Next decision when owner requests continuation: review subtype definitions and feasibility with a qualified pediatric imaging reviewer; decide whether to restrict to radius-specific codes or explicitly accommodate both-bone patterns, and whether one-box eligibility matches the chosen task. Inspect unresolved images and class × cast × projection patient support before agreeing on 2–4 categories or named raw-code groups. If expert review is unavailable, record that limitation and use verified code-group labels rather than claiming validated fracture-subtype labels. The 114 patients in the leading radial SH-II group are total provisional support, not 114 held-out test patients; do not promise the illustrative 100-test-patient-per-class precision target. Retain all original audit results and raw values. Milestone 1 is not complete; no splits or training started.
+Remaining Stage 2 decisions: review subtype definitions and feasibility with a qualified pediatric imaging reviewer; decide whether to restrict to radius-specific codes or explicitly accommodate both-bone patterns, and whether one-box eligibility matches the chosen task. Inspect unresolved images and class × cast × projection patient support before agreeing on 2–4 categories or named raw-code groups. If expert review is unavailable, record that limitation and use verified code-group labels rather than claiming validated fracture-subtype labels. The 114 patients in the leading radial SH-II group are total provisional support, not 114 held-out test patients; do not promise the illustrative 100-test-patient-per-class precision target. Retain all original audit results and raw values. Milestone 1 is not complete; no splits or training started.
+
+**Current handoff.** Milestone 1 continues under the approved two-stage architecture. Start with the full visibility audit described above. Earlier candidate tables describe subtype feasibility only. No split, training or additional downloads have been authorized.
