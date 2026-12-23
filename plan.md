@@ -173,5 +173,47 @@ Update only when requested. Record actual outcomes and unresolved issues. If lab
 | Stage | Decision or evidence | Next step when requested |
 |---|---|---|
 | Scope agreed | Personal ML portfolio, zero initial spend, curated cases, owner-led implementation. No dataset audit or training yet. | Local environment and metadata audit |
-
 | 0 · Local setup complete · 2026-12-23 | Python 3.12.16; PyTorch 2.16.0; torchvision 0.29.2; Apple M5 / 16 GB / macOS 26.7.2 / arm64. MPS built and available; CPU and MPS calculations passed. Locked environment and ignore rules verified. Artifacts: `.python-version`, `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`. No experiments to repeat. | Wait for owner direction before milestone 1; no data audit, download or training started. |
+
+| 1 · Metadata and annotation audit in progress | Owner downloaded official v2 CSV and annotation archive and ran notebook audit; results and continuation notes below. No classes or split frozen. | Visual review of matched X-rays and boxes, then label dictionary review. |
+
+### Milestone 1 continuation notes
+
+Owner uses Jupyter notebooks for the entire ML workflow and writes audit/ML code themselves. Give focused notebook guidance and review; do not edit notebooks, install, download or train without explicit direction. Updating this plan was explicitly requested. No milestone 2 work authorized.
+
+**Local artifacts and notebook state**
+
+- Official release: https://figshare.com/articles/dataset/GRAZPEDWRI-DX/14825193 , Version 2 observed by owner. Original CSV: `data/raw/dataset.csv`. Extracted annotations: `data/raw/folder_structure/`, containing `pascalvoc/*.xml`, `supervisely/`, `yolov5/` and supplied example notebooks. Owner audit: `notebooks/01_metadata_audit.ipynb`.
+- CSV loaded with pandas, `dtype=str`, `keep_default_na=False`, `encoding="utf-8-sig"`; preserve raw values. Notebook-relative data paths start `../data/raw/`. Kernel should use project `.venv`; Jupyter/pandas installation versions have not been independently recorded.
+- Columns: filestem, patient_id, study_number, timehash, gender, age, laterality, projection, initial_exam, ao_classification, cast, diagnosis_uncertain, osteopenia, fracture_visible, metal, pixel_spacing, device_manufacturer.
+- 20,327 rows / 17 columns; 20,327 unique filestems; 6,091 unique patients; zero blank image/patient IDs and zero duplicate filestems.
+- First ten raw AO groups (images / patients): blank 6,169 / 2,793; `23r-M/2.1` 3,221 / 1,408; `23r-M/3.1; 23u-M/2.1` 1,683 / 293; `23r-M/3.1; 23u-E/7` 1,529 / 272; `23r-M/3.1` 1,501 / 343; `23-M/3.1` 1,436 / 250; `23-M/2.1` 1,377 / 443; `23r-E/2.1; 23u-E/7` 630 / 92; `23r-E/2.1` 539 / 122; `23r-M/2.1; 23u-E/7` 316 / 118. Patient counts across groups overlap.
+
+**Flags and provisional filtering**
+
+- Raw flags are `"1"` / blank: initial_exam 10,861 / 9,466; cast 5,776 / 14,551; diagnosis_uncertain 537 / 19,790; fracture_visible 13,550 / 6,777; metal 708 / 19,619. Projection counts: 1 = 10,086; 2 = 10,148; 3 = 93. Laterality: L 11,135; R 9,192.
+- Official paper Figure 2: projection 1 = PA/AP, 2 = lateral, 3 = oblique. Table 2: initial_exam = initial trauma presentation; cast = cast/plaster present; diagnosis_uncertain = uncertain fracture labels/tags; metal = metal implants; osteopenia = signs of osteopenia. `"1"` counts match published tag counts. Blank is treated as tag not assigned, not guaranteed clinical absence; explicit blank-export semantics remain unresolved. Paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC9122976/
+- AO/visibility cross-tab: no AO + blank visibility 6,004; no AO + visibility 1 = 165; AO + blank visibility 773; AO + visibility 1 = 13,385. Missing AO is not normal.
+- Working variables: `df` raw CSV; `has_ao` nonblank trimmed AO; `visible_with_ao` AO present and visibility 1. `multiple_ao_codes` detects BOTH commas and semicolons using `.str.contains(r"[;,]", regex=True)`. Original semicolon-only check missed 3 images from 1 patient; affected cells were rerun. Corrected groups: no separator 8,007 images / 2,649 patients; separators 5,378 / 977. This is a syntax heuristic, not a validated code parser.
+- `candidate` = visible_with_ao, no comma/semicolon, diagnosis_uncertain != "1". This excludes explicitly uncertain tags; it does not certify diagnostic correctness. Leading groups before one-box restriction: 23r-M/2.1 2,716 / 1,344; 23r-M/3.1 1,474 / 343; 23-M/3.1 1,432 / 250; 23-M/2.1 1,369 / 442; 23r-E/2.1 462 / 114.
+
+**Annotation audit**
+
+- Pascal VOC has 20,327 XMLs. Object names contain whitespace/newlines: always `.strip()`. Count objects named `fracture` with `bndbox`. Join XML filename stem to CSV filestem, validated one-to-one. No unmatched CSV or annotation IDs.
+- 18,090 fracture boxes total. Images by box count: 0 = 6,777; 1 = 9,212; 2 = 4,137; 3 = 200; 4 = 1.
+- Exact image-level check: visibility 1 iff fracture box count > 0, with zero disagreements across all 20,327. This establishes the export's operational relationship, not clinical fracture absence for zero-box images.
+- `box_counts`: filestem and fracture_boxes. `audit`: df joined with box_counts. `candidate_boxes`: candidate joined with box_counts. Candidate counts: one box 6,037 images / 2,394 patients; two boxes 1,876 / 713. Patient groups overlap.
+- `one_box_candidates` = candidate_boxes with fracture_boxes == 1. Leading raw groups: 23r-M/2.1 2,692 / 1,338; 23r-M/3.1 1,459 / 343; 23-M/3.1 545 / 219; 23-M/2.1 506 / 289; 23r-E/2.1 462 / 114. Other codes are sparse; full table remains in notebook.
+
+**AO interpretation and unresolved eligibility**
+
+- AO/OTA pediatric compendium printed S128–S129: 23r-M/2.1 = distal radial metaphyseal torus/buckle; 23r-M/3.1 = simple complete distal radial metaphyseal; 23-M/3.1 = simple complete distal metaphyseal fractures of both bones; 23-M/2.1 = distal metaphyseal torus/buckle of both bones; 23r-E/2.1 = simple distal radial Salter–Harris II (growth plate with metaphyseal wedge). Reference: https://media.aofoundation.org/trauma/-/media/project/aocd/aotrauma/documents/classification/aoota_classification_2018_compendium.pdf
+- `r` specifies radius, `u` ulna; no bone suffix can describe both bones with the same pattern. Separate codes describe different patterns across bones. Thus one AO string is not necessarily one fracture; one box may encompass both bones or reflect annotation limitations. No automatic merging of `23r-` and `23-`.
+- Do not infer separate greenstick and buckle classes from these distal M/2.1 codes. Preserve unusual spellings such as `72B(b)` versus `72B.(b)` until reviewed. Qualified imaging reviewer confirmation is still outstanding.
+- No classes, inclusion rule, split, training or evaluation results frozen. No experiments need repeating; only audit cells were rerun after delimiter correction. No model artifacts exist.
+
+**Next authorized guidance**
+
+Select a small reproducible visual-review sample of distinct patients across the five leading codes, with cast/projection variety and both one/two-box examples for both-bone codes where available. Obtain matching original PNGs, overlay XML boxes in notebook and inspect geometry/labels. This is exploratory inspection, not a benchmark split. Image archives have not yet been downloaded in this conversation. Check disk space before archive download. Do not infer which archive contains a file solely from a filename without checking archive membership.
+
+Still outstanding: local CSV/archive checksums and provenance/license/attribution record; explicit export semantics where unavailable; remaining metadata audit (age, study, spacing, manufacturer and osteopenia); duplicates by image hash once images are available; visual joins and box alignment; reviewer-backed mapping; inclusion flow and subtype × cast × projection patient support. Keep case-level outputs and images out of Git and external AI providers. Zero spending remains in force.
