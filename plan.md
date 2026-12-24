@@ -4,7 +4,7 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 
 ## Start here for a new chat
 
-**Milestone 1 is in progress.** The last completed analysis was the [full AO inventory](ao_inventory.md). The owner approved pretrained CNNs as the starting point for both stages. The next requested analysis should establish Stage 1 eligibility using the full joined `audit` dataframe. See [current handoff](#current-handoff) for the exact checks. Wait for the owner before starting.
+**Milestone 1 is in progress.** Owner approved 598 companion negatives. Keep 130 AO-only views under review. Five-group cells verified. Stage 1 populations verified. Stage 2 scenario counts checked locally, classes undecided. Resume with the [current handoff](#current-handoff) in the owner’s notebook.
 
 **Approved design.** Start each stage with a pretrained CNN and train its new head first. Fine-tune only if validation warrants it. One unseen curated view goes to a visible-fracture classifier. Only confident positives reach a separate subtype classifier. Both can abstain. Neither model has been trained. The three radius-specific groups are a proposal. No class list or patient partition is frozen.
 
@@ -13,7 +13,7 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress |
+| 1 | Establish the data contract | In progress · Stage 2 eligibility under review |
 | 2 | Prevent leakage and create a reproducible benchmark | Not started |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
@@ -32,7 +32,16 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 - [x] Verify visibility matches box presence on all views. Compute provisional support and inspect Part 1 archive membership.
 - [x] Set up the private review table and verify geometry on 47 images from 14 patients. One observation recorded, all 47 clinical reviews pending at last check.
 - [x] Approve two independent stages and inventory all 107 nonblank AO strings including combinations. See [full counts and caveats](#full-ao-inventory-before-class-selection).
-- [ ] Next, audit Stage 1 eligibility and unresolved views. The 13,550 boxed and 6,777 unboxed views are starting counts. No box does not establish a normal wrist.
+- [x] Verify Stage 1 aggregate support before and after setting aside explicit uncertainty locally.
+- [x] Verify saved Stage 1 counts and test candidate companion keys locally.
+- [x] Verify saved companion matching and compute paired visibility × AO availability × uncertainty locally.
+- [x] Verify saved paired breakdown and check raw AO equality, unboxed projection and Part 1 membership locally.
+- [x] Verify saved AO and projection comparisons and test eight paired previews locally.
+- [x] Verify saved paired displays and five statuses. Include the 598 unboxed companions as annotation-based negatives. Compare five groups locally.
+- [x] Verify subgroup cells and compare restrictions and shortcut risks. Keep 130 AO-only views under review.
+- [x] Approve Stage 1 primary and secondary populations and verify view filters locally.
+- [x] Verify Stage 1 population cells and 815 shared patients. Compare Stage 2 scenarios locally.
+- [ ] Reproduce Stage 2 support and investigate label conflicts before selecting a scope.
 - [ ] Complete provenance, remaining metadata checks, image duplication checks as images become available, and visual review. Document reviewer limitations.
 - [ ] Compare Stage 2 criteria, recount unique patients by subgroup and agree on both label dictionaries, routing, rejection and precision goals before milestone 2.
 
@@ -55,7 +64,7 @@ Paths are relative to the RubberBone root. Use these entry points before searchi
 | `backend/`, `frontend/`, `tests/` | Future API, study UI and checks |
 | `.gitignore` | Exclusions for local data, secrets, environment and artifacts. Clear case-level notebook outputs before committing. |
 
-Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
+Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1, then `stage1` and `stage1_counts` (positions 30–31), then `study_keys`, `study_summary` and `paired_studies` (32–33), then `pair_breakdown`, `mixed_pairs` and `mixed_no_uncertainty` (34–36). Positions 37–40 build `views`, `wide`, `pairs`, `mixed` and `review_pairs`. Positions 41–45 select `part1_pairs`, build `queue` and display eight pairs via `show_pair`. Positions 46–48 build `s1_review` and `stage1_support`. Positions 49–54 build `a` and summarize five groups and binary targets. Positions 55–61 define eligible, primary, secondary and shared_patients. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
 
 ## Instructions for every coding agent
 
@@ -123,7 +132,7 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 - Confirm ID, study, view, laterality, age, cast, metal, uncertainty, visibility and AO field encodings. Inspect blanks and strings such as zero before converting to booleans. Verify image-to-annotation joins, duplicate hashes and conflicting labels. Filenames and metadata can leak answers. Feed pixels only.
 - Build a versioned mapping table with raw code, verified definition, reference, inclusion reason and reviewer. Ask a qualified pediatric imaging reviewer to confirm meanings. A friend in prosthetics can validate the exercise design. Never force buckle and greenstick apart if the code groups them.
 - Stage 1 starts with all 20,327 views. The 13,550 with fracture boxes are candidate positives, including multiple injuries and unsupported or missing AO codes. The 6,777 without boxes are candidate negatives for visible annotation only. A blank AO code cannot establish normality. Audit the 773 zero-box views with AO codes and 165 boxed views without AO separately. Compare other views from the same study without copying labels across views. Review matched examples with and without boxes.
-- Propose setting aside explicitly uncertain rows in both stages. Cross-tab visibility, AO availability and uncertainty with patient and image counts. Check support by age, cast, metal, projection and initial versus later exams. Agree on eligibility and treatment of ambiguous cases before accepting either cohort.
+- Stage 1 primary views require the initial tag and neither cast nor metal tag. Reserve the remaining eligible views for secondary evaluation within held-out patients. Stage 1 excludes explicitly uncertain views. Include the 598 unboxed companions as negatives alongside 5,615 other candidate negatives. Retain 130 AO-only views for review outside the binary cohort. Stage 2 uncertainty exclusion remains proposed. Cross-tab visibility, AO availability and uncertainty with patient and image counts. Check support by age, cast, metal, projection and initial versus later exams. Agree on eligibility and treatment of ambiguous cases before accepting either cohort.
 - Stage 2 feasibility scenario A (proposal only) uses one fracture box, exactly one supported radius-specific code, frontal or lateral view, no metal tag, both cast states. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
 - Produce separate inclusion flows and patient counts by label × cast × projection. Verify box overlays after transformations. Review definitions and feasibility before freezing classes. Use named code groups if clinical confirmation is unavailable. Define a rejection strategy and evaluation set for known unsupported fractures and false-positive referrals. Consider an explicit other category only with defensible labels. If rejection is unreliable, restrict subtype use to evaluated curated cases and report the limitation.
 
@@ -266,6 +275,57 @@ Update after each substantive task, including partial progress and decisions. Re
 | 1 · Full AO audit complete | Reviewed every raw classification, combination, mapped group and Part 1 study comparison. Existing filtered counts remain valid for their original criteria. | Audit Stage 1 eligibility before choosing Stage 2 classes. |
 | Handoff workflow | Added root AGENTS.md, live milestone tracker, notebook entry points and repository map. Documentation only. No experiments affected. | Stage 1 visibility eligibility audit remains next. |
 | Pretrained CNNs approved | Replaces the scratch-first milestone 3 plan. Independent head-first transfer learning with optional fine-tuning. DenseNet121 is proposed. No weights fetched, runs to repeat or changes to eligibility. | Continue milestone 1 visibility audit when requested. |
+| Stage 1 aggregate check | Reran notebook positions 1–2, 10–11 and 13 locally. All 20,327 views matched, zero visibility disagreements. Images / distinct patients by box and AO status, full → uncertainty unmarked: neither 6,004 / 2,737 → 5,657 / 2,586, AO only 773 / 630 → 686 / 557, box only 165 / 86 → 159 / 82, both 13,385 / 3,535 → 13,288 / 3,464. Explicit uncertainty covers 537 views / 269 patients. Remaining 19,790 / 5,876 include 13,447 boxed and 6,343 unboxed. Patients overlap. No labels accepted. Only plan.md changed, no experiments to repeat. | Reproduce in notebook before companion checks. |
+| Stage 1 companion matching | Owner ran cells 30–31. Saved eight strata match. Local CSV check using verified visibility proxy and Part 1 ZIP membership only. No blank key fields. 10,699 patient/study groups, 143 with both sides. Adding side gives 10,842 groups, 1,369 singletons and 665 groups with mixed visibility. Adding timehash gives only singletons. Exactly one projection 1 and one 2 gives 9,288 pairs, 658 mixed. Of 686 unmarked-uncertainty coded unboxed views, 553 have a boxed partner in these pairs, 85 an unboxed partner and 48 fall outside this pattern. For 159 analogous uncoded boxed views, 25 have an unboxed partner, 119 a boxed partner and 15 fall outside. 41 pairs differ on initial_exam. Among mixed pairs with matching initial_exam tags and neither uncertainty tag, 146 of 586 have both PNGs in Part 1. Matching is provisional, no visual inspection or label changes. Agent updated plan.md only. No experiments to repeat. | Reproduce pair summary in notebook. |
+| Stage 1 paired breakdown | Owner ran positions 32–33. Saved counts match local CSV/XML rerun. 9,288 pairs from 5,701 patients, with 0/1/2 boxed views in 2,773/658/5,857 pairs. 0/1/2 uncertainty tags in 9,029/9/250 pairs. Of 658 mixed pairs, 589 have no uncertainty tag (25/11/553 with 0/1/2 coded views), 586 also agree on initial_exam. Separate view-level CSV check found the sole code on the boxed view in all 12 mixed single-coded pairs. AO availability does not establish code identity. Agent changed only plan.md. No image review, eligibility decision or experiments to repeat. | Reproduce cross-tab in Jupyter. |
+| Stage 1 projection comparison | Owner ran positions 34–36. Saved counts verified. Local CSV/XML rerun with Part 1 membership and tested pivot. Of 9,288 pairs, 2,803 both blank, 24 one coded, 6,417 identical raw nonblank strings and 44 different nonblank strings. Both PNGs listed for 2,314 pairs. Of 658 mixed pairs, 521 frontal unboxed and 137 lateral unboxed, 617/619 dual-coded strings identical, 165 pairs available. Restricting to neither uncertainty tag and matching initial_exam gives 586 (458 frontal unboxed, 128 lateral, 549/550 dual-coded identical). Both PNGs listed for 146 from 131 patients (128 frontal unboxed, 18 lateral, 140 identical nonblank, 1 differing nonblank, 4 single-coded, 1 both blank). No image inspection or clinical inference. Only plan.md changed by agent. No experiments to repeat. | Reproduce comparisons locally in Jupyter. |
+| Stage 1 paired preview | Owner reports running five cells. Saved positions 37–40 match expected outputs, 41 empty at check. Rebuilt Part 1 selection locally (146 pairs, 131 patients). Tested proposed show_pair in memory with Matplotlib Agg on six exceptions to identical nonblank AO and one identical nonblank pair per unboxed direction (seed 42). All 16 PNGs rendered and XML counts matched audit (8 zero, 7 one, 1 two). Five pairs differed in AO strings, none differed in cast or metal tags. No human alignment or clinical review inferred. Agent edited plan.md only. No training to repeat. | Save selection and inspect previews privately. |
+| Stage 1 companion policy proposed | Owner displayed eight pairs. Saved positions 41–45 contain eight plots and no errors. Local metadata comparison found two identical nonblank AO pairs, one differing nonblank pair with no shared trimmed tokens, four coded only on boxed side and one both blank. No clinical conclusions. Full CSV/XML rerun grouped by study_keys before row exclusions. Proposed priority (views / patients): explicit uncertainty 537 / 269, boxed 13,447 / 3,513, unboxed with boxed companion 598 / 539, unboxed with group AO but no group box 130 / 74, remaining candidate negatives 5,615 / 2,550. Of 598, 586 meet review criteria, 3 exact pairs differ on initial_exam, 2 exact pairs have an uncertain partner and 7 views fall outside exact pairs. Keep 598 and 130 unresolved outside primary training/scoring pending agreement. Consider separate annotation-based sensitivity analysis with shared patient partition. Per-view uncertainty only, timing flags still need review. No labels frozen or experiments to repeat. Agent edited plan.md only. | Reproduce provisional counts and agree on scope. |
+| Stage 1 companion decision and subgroup audit | Owner approved 598 companion negatives, superseding prior holdout proposal. 130 AO-only remain under review, 537 uncertain excluded. Verified saved positions 46–48 and reran local CSV/XML and subgroup calculations. 13,447 positive and 6,213 negative views from 5,869 unique patients overall. Cast tags 41.19% vs 2.51%, initial tags 33.27% vs 93.95%. Strong potential shortcuts. No new exclusion, training or experiments to repeat. Agent changed plan.md only. | Reproduce five-group audit. |
+
+**Five-group comparison (view counts, age median per view).** Companion uncertainty counts a different view with an explicit tag within patient/study/side. Singletons cannot have a flagged companion. Timing mismatch counts views in groups with differing initial tags. Blank tags remain unassigned.
+
+| Status | Cast | Metal | Frontal / lateral / oblique | Median age | Initial | With companion | Other uncertain | Timing mismatch |
+|---|---:|---:|---|---:|---:|---:|---:|---:|
+| boxed | 5539 | 593 | 6528 / 6846 / 73 | 10.5 | 4474 | 12550 | 1 | 43 |
+| candidate_negative | 35 | 84 | 2749 / 2847 / 19 | 12.3 | 5428 | 5207 | 6 | 31 |
+| unboxed_companion | 121 | 25 | 465 / 132 / 1 | 12.6 | 409 | 598 | 2 | 3 |
+| ao_without_box | 81 | 6 | 78 / 52 / 0 | 12.3 | 39 | 90 | 0 | 2 |
+| uncertain | 0 | 0 | 266 / 271 / 0 | 12.5 | 511 | 513 | 504 | 6 |
+
+All ages parsed numerically (0.2–19.0). Nine eligible views have uncertain companions. Keep flags for review. No patient-level rates inferred from view counts.
+
+### Stage 1 population comparison · prior alternatives
+
+Owner ran positions 49–54. Verified saved code and execution without saved errors, reran from local CSV/XML using nonmissing targets in a. Positive / negative views and total unique patients:
+
+| Restriction | Positive | Negative | Patients |
+|---|---:|---:|---:|
+| All eligible | 13447 | 6213 | 5869 |
+| No cast tag | 7908 | 6057 | 5545 |
+| No metal tag | 12854 | 6104 | 5808 |
+| Neither tag | 7574 | 5955 | 5485 |
+| Initial tag | 4474 | 5837 | 4706 |
+| Initial tag and neither treatment tag | 4467 | 5825 | 4697 |
+
+Without either treatment tag, 3,107 of 3,237 initial-tag-blank views are positive. Blank timing is not verified follow-up. Proposed initial-tagged, neither treatment tag baseline includes 409 companion negatives. Retain full eligible pool and compare broad training on identical held-out patient groups if authorized later. Timing-only descriptive rule predicts positive for blank initial tag (8,973/13,447 sensitivity and 5,837/6,213 specificity), no held-out performance claim. No population change was approved at that comparison step. Only plan.md edited by agent. No training or repeat runs needed.
+
+### Stage 1 primary population approved
+
+Owner selected initial-tagged views without cast or metal tags for the primary population. Agent reran the local CSV/XML audit and tested filters in memory on a after excluding missing targets. Primary 10,292 views / 4,697 patients (4,467 positive, 5,825 negative including 409 companions). Secondary 9,368 / 1,987 (8,980 positive, 388 negative including 189 companions). No shared filestems. 815 patients contribute to both, so apply one future patient partition across populations and stages. Secondary is an evaluation pool, not an independent test set. Keep 537 uncertain and 130 AO-only outside both. No further exclusions. Only plan.md changed by agent. Notebook implementation pending owner, no split, training or experiments to repeat.
+
+### Stage 2 reassessment within primary positives
+
+Owner ran positions 56–61. Saved execution and primary counts checked, local CSV/XML rerun confirmed filters and overlap. Primary positives 4,467 views / 2,334 patients. Frontal or lateral 4,433 / 2,334 (46 blank, 834 multiple, 3,553 single AO). One box leaves 3,298 / 2,007, including 2,935 / 1,707 single nonblank codes. Scenarios below use frontal/lateral views, trimmed exact strings or tokens split on comma and semicolon. Counts are views / unique patients.
+
+| Scenario | Total | 23r-M/2.1 | 23r-M/3.1 | 23r-E/2.1 |
+|---|---:|---:|---:|---:|
+| A standalone radius, one box | 2566 / 1419 | 2155 / 1215 | 296 / 149 | 115 / 69 |
+| Standalone radius, any box count | 2577 / 1423 | 2165 / 1218 | 297 / 150 | 115 / 69 |
+| Exactly one proposed token, other codes allowed, one box | 2870 / 1688 | 2240 / 1290 | 453 / 296 | 177 / 128 |
+| Exactly one proposed token, other codes allowed, any box count | 3341 / 1789 | 2343 / 1302 | 746 / 376 | 252 / 138 |
+
+Separate five-string scenario adds standalone paired 23-M/2.1 (181 / 167) and 23-M/3.1 (33 / 33) to A, yielding 2,780 / 1,608. Keep paired groups distinct. Three views contain two proposed token occurrences. No token-to-box attribution verified. In A, 14 patients span two codes and one patient/study/side group spans two codes. Check before labeling. Class and projection counts overlap. Reviewer confirmation, rejection rules and precision remain open. Only plan.md changed by agent. No training or experiments to repeat.
 
 ### Milestone 1 continuation notes
 
@@ -383,11 +443,6 @@ Confidence applies to the code meaning only. High for direct table matches. The 
 
 Transfer learning is approved for both stages. See milestone 3 for head, loss and fine-tuning choices. The backbone is provisional. No model work has started.
 
-**Next task when requested — Stage 1 visibility eligibility audit.** Continue in `notebooks/01_metadata_audit.ipynb` from the full joined `audit`. The existing visibility versus box cross-check passed. The subtype-only sample excludes negative views and cannot establish binary eligibility.
-
-1. Count distinct images and patients by box presence × AO availability × uncertainty. Show counts before and after setting aside explicitly uncertain rows. Reconcile totals with 13,550 boxed and 6,777 unboxed views.
-2. Examine the 773 coded unboxed views and 165 uncoded boxed views. Validate study identifiers and laterality before comparing companion views. Count same-study disagreements and inspect matched examples from the existing Part 1 ZIP. Preserve each view's original annotation. A missing code does not establish a normal wrist.
-3. Record proposed positive, negative and unresolved rules with exclusion reasons, patient support and subgroup counts by projection, cast, hardware and exam timing. Agree on reference limitations with the owner.
-4. Then compare Stage 2 eligibility scenarios on accepted positives. Check the radius-only proposal against broader patterns, including both-bone and multi-code cases, with reviewer input. Decide how unsupported cases are handled before freezing classes.
+**Next — reproduce Stage 2 scenario counts in notebooks/01_metadata_audit.ipynb starting at empty position 62.** Use primary from positions 56–57 after rebuilding a (1–2, 10–11, 13, 30–32, 46–50). Filter target 1 then projection 1/2. Compare exact standalone, paired and token-based scenarios against the reassessment above. Check conflicting codes by study_keys and stop before assigning classes, splitting or training.
 
 Milestone 1 remains open. No additional downloads, class freeze, splits or training. No experiments to repeat. Only the planning handoff changed in this update.
