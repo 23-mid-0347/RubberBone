@@ -2,14 +2,69 @@
 
 A personal ML portfolio project for practicing pediatric wrist X-ray classification on curated GRAZPEDWRI-DX cases. The aim is to build, evaluate, save and serve a model you understand, then ship a working study app with an optional chatbot. Publication and a formal student study are outside the current goal.
 
+## Start here for a new chat
+
+**Milestone 1 is in progress.** The last completed analysis was the [full AO inventory](ao_inventory.md). The owner approved pretrained CNNs as the starting point for both stages. The next requested analysis should establish Stage 1 eligibility using the full joined `audit` dataframe. See [current handoff](#current-handoff) for the exact checks. Wait for the owner before starting.
+
+**Approved design.** Start each stage with a pretrained CNN and train its new head first. Fine-tune only if validation warrants it. One unseen curated view goes to a visible-fracture classifier. Only confident positives reach a separate subtype classifier. Both can abstain. Neither model has been trained. The three radius-specific groups are a proposal. No class list or patient partition is frozen.
+
+### Milestone tracker
+
+| Milestone | Work | Status |
+|---|---|---|
+| 0 | Local setup | Complete |
+| 1 | Establish the data contract | In progress |
+| 2 | Prevent leakage and create a reproducible benchmark | Not started |
+| 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
+| 4 | Save, reload and recover | Not started |
+| 5 | Evaluate reliability and model errors | Not started |
+| 6 | Package inference | Not started |
+| 7 | FastAPI, storage and attempts | Not started |
+| 8 | Practice interface, only when delegated | Not started |
+| 9 | Build the chatbot around saved evidence | Not started |
+| 10 | Hybrid retrieval and grounded explanations | Not started |
+| 11 | Chat integration and quality checks | Not started |
+| 12 | Deployment and resume evidence | Not started |
+
+### Milestone 1 checklist
+
+- [x] Audit CSV identifiers, raw AO strings and flag distributions. Match all 20,327 views from 6,091 patients to XML annotations.
+- [x] Verify visibility matches box presence on all views. Compute provisional support and inspect Part 1 archive membership.
+- [x] Set up the private review table and verify geometry on 47 images from 14 patients. One observation recorded, all 47 clinical reviews pending at last check.
+- [x] Approve two independent stages and inventory all 107 nonblank AO strings including combinations. See [full counts and caveats](#full-ao-inventory-before-class-selection).
+- [ ] Next, audit Stage 1 eligibility and unresolved views. The 13,550 boxed and 6,777 unboxed views are starting counts. No box does not establish a normal wrist.
+- [ ] Complete provenance, remaining metadata checks, image duplication checks as images become available, and visual review. Document reviewer limitations.
+- [ ] Compare Stage 2 criteria, recount unique patients by subgroup and agree on both label dictionaries, routing, rejection and precision goals before milestone 2.
+
+### Repository map
+
+Paths are relative to the RubberBone root. Use these entry points before searching. Local data and empty directories may be absent in a fresh clone.
+
+| Path | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Standing workflow and automatic handoff instructions |
+| [plan.md](plan.md) | Current status, architecture, milestone gates, progress history and next task |
+| [README.md](README.md), `.python-version`, `pyproject.toml`, `uv.lock` | Setup and dependencies. Use the project `.venv` kernel with local Jupyter. |
+| [01_metadata_audit.ipynb](notebooks/01_metadata_audit.ipynb) | Active ML notebook. Paths start at `../data/` from `notebooks/`. Kernel variables do not persist across sessions. |
+| [ao_inventory.md](ao_inventory.md) | Full aggregate raw-string, token and group tables, sources and study comparisons |
+| `data/raw/dataset.csv`, `data/raw/images_part1.zip` | Immutable local metadata and 5,031 PNG members. Read images directly from the ZIP. |
+| `data/raw/folder_structure/pascalvoc/` | XML annotations joined by filestem. Siblings include `supervisely/`, `yolov5/` and supplied example notebooks. |
+| `data/processed/visual_review.csv` | Private notes and sibling `visual_review.previous.csv` backup. Check saved state before rerunning any write cells. |
+| `src/rubberbone/{data,models,training,evaluation,inference}/` | Reserved for reusable code as needed. Owner prefers notebooks for ML. |
+| `artifacts/{checkpoints,reports}/` | Private generated outputs |
+| `backend/`, `frontend/`, `tests/` | Future API, study UI and checks |
+| `.gitignore` | Exclusions for local data, secrets, environment and artifacts. Clear case-level notebook outputs before committing. |
+
+Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
+
 ## Instructions for every coding agent
 
 - Read this plan and the latest user request. Wait for explicit direction. A roadmap item, an unfinished milestone or a question never authorizes implementation. If given this file alone, acknowledge it and wait.
 - The owner handwrites the ML and most application code, including training, evaluation, saving, inference and backend logic. Answer doubts directly when asked. Skip unsolicited lessons, quizzes, exercises, code dumps and routine explanations. For a review, identify the issue and its location. Leave edits to the owner unless requested.
-- Only start frontend work when the owner says they are ready and delegates it. Apply the same rule to every other task. Complete only the requested scope and stop. Do not automatically move to the next milestone, install packages, download data, run training, deploy or edit this plan.
+- Only start frontend work when the owner says they are ready and delegates it. Apply the same rule to every other task. Complete only the requested scope and stop. Do not automatically move to the next milestone, install packages, download data, run training, or deploy. Maintain the handoff under [AGENTS.md](AGENTS.md) after each substantive task.
 - Start with zero spending. Use existing hardware and free local tools. Avoid paid services, billing activation, automatic overages and paid trials. Revisit costs only if the owner changes this constraint.
 - Use curated dataset cases only. Defer uploads. Keep raw data, credentials, checkpoints and case-level results out of Git. Do not send case data to external AI providers.
-- Architecture and milestone order are editable. The owner's latest decision takes precedence. When asked to update the plan, record the change, affected artifacts and any experiments that need repeating. Preserve prior results with their original configuration.
+- Architecture and milestone order are editable. The owner's latest decision takes precedence. After each substantive task, record the change, affected artifacts and any experiments that need repeating. Preserve prior results with their original configuration.
 
 ## Working scope
 
@@ -69,7 +124,7 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 - Build a versioned mapping table with raw code, verified definition, reference, inclusion reason and reviewer. Ask a qualified pediatric imaging reviewer to confirm meanings. A friend in prosthetics can validate the exercise design. Never force buckle and greenstick apart if the code groups them.
 - Stage 1 starts with all 20,327 views. The 13,550 with fracture boxes are candidate positives, including multiple injuries and unsupported or missing AO codes. The 6,777 without boxes are candidate negatives for visible annotation only. A blank AO code cannot establish normality. Audit the 773 zero-box views with AO codes and 165 boxed views without AO separately. Compare other views from the same study without copying labels across views. Review matched examples with and without boxes.
 - Propose setting aside explicitly uncertain rows in both stages. Cross-tab visibility, AO availability and uncertainty with patient and image counts. Check support by age, cast, metal, projection and initial versus later exams. Agree on eligibility and treatment of ambiguous cases before accepting either cohort.
-- Stage 2 provisional subset of eligible positives: one fracture box, exactly one supported radius-specific code, frontal or lateral view, no metal tag, both cast states. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
+- Stage 2 feasibility scenario A (proposal only) uses one fracture box, exactly one supported radius-specific code, frontal or lateral view, no metal tag, both cast states. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
 - Produce separate inclusion flows and patient counts by label × cast × projection. Verify box overlays after transformations. Review definitions and feasibility before freezing classes. Use named code groups if clinical confirmation is unavailable. Define a rejection strategy and evaluation set for known unsupported fractures and false-positive referrals. Consider an explicit other category only with defensible labels. If rejection is unreliable, restrict subtype use to evaluated curated cases and report the limitation.
 
 **Gate.** Agree on both label dictionaries, routing and rejection criteria, target population, reviewer limitations and precision goals. Rough planning example — 100 independent test patients per class gives about ±8 percentage points around 80% coverage under a simple binomial approximation. A gap is less precise. Report sparse strata as descriptive with intervals. Do not manufacture sample size by counting views.
@@ -85,17 +140,20 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 
 **Gate.** Manually reconcile several images and codes. Freeze the split and exclusions. Keep a separate practice pool for the eventual app.
 
-### 3 · Handwrite both CNNs on the M5
+### 3 · Transfer learning and selective fine-tuning on the M5
 
 - Train and validate the binary CNN first, then a separate subtype CNN on reference-eligible positives. Apply the checks below to each. Test routing on validation cases including negatives, uncertain outputs and unsupported injuries.
 
 - Use a pinned Python environment and PyTorch. Confirm MPS availability and CPU fallback. Begin at 224 pixels, float32, batch 4–8, zero loader workers, lazy image loading. These are starting guesses. Measure step time and memory before a full run. Reduce batch first on memory pressure. Try higher resolution on validation if details disappear.
-- Sketch a compact randomly initialized CNN with convolution, activation, pooling and a final class head. For one mutually exclusive class per case, use raw logits with cross-entropy and integer targets. Apply softmax only when probabilities are needed.
+- Start each stage from independent pretrained weights. Proposed first baseline is ImageNet DenseNet121 at 224 pixels. Backbone choice remains open. EfficientNet-B0 and ResNet18 are alternatives if memory or throughput is limiting. Consider DenseNet201 or EfficientNet-B3 only if a measured comparison is warranted. Training from scratch is an optional control. Transfer learning is a starting hypothesis, with no assumed performance advantage.
+- Preserve grayscale detail and verify polarity. Replicate the normalized-intensity grayscale image into three channels before applying the pretrained weights’ channel normalization once. Document scaling, resizing and padding. Verify the full wrist remains visible. Keep preprocessing identical at evaluation and inference.
+- Stage 1 uses a single raw logit and floating 0/1 visibility targets with matching shapes. Use PyTorch [BCEWithLogitsLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html), which includes sigmoid. Apply sigmoid separately only for probabilities, after any temperature scaling. For mutually exclusive Stage 2 labels use one logit per class, cross-entropy with integer targets and softmax for probabilities. Revisit only if multilabel targets are approved.
+- Freeze backbone parameters and keep its batch normalization statistics fixed during head training. Save the best head-only checkpoint. If validation suggests room for improvement, unfreeze the last feature block with a lower learning rate than the head. Compare on the same validation patients using predeclared metrics and subgroup checks. Keep the frozen baseline if fine-tuning does not help. Reserve calibration and test data for later.
 - Before a full run, inspect a batch, check loss and gradients and deliberately overfit a tiny clean training subset with augmentation off. If this fails, inspect labels, scaling, learning rate, gradient clearing and optimizer steps. Check evaluation mode and disabled gradients during validation. Investigate suspiciously perfect scores for leaks.
 - Track seed, data version, device, code revision, class counts, epoch, losses, macro F1, balanced accuracy, per-class recall and confusion matrix. Choose a checkpoint criterion before training. With imbalance, compare a weighted loss on validation and recalibrate afterward. Avoid changing multiple factors together.
-- Optional comparator — [Inception v3 paper](https://arxiv.org/abs/1512.00567) and [Torchvision implementation](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.inception_v3.html). Parallel branches combine features at different scales. For pretrained weights use matching preprocessing, three channels, typically 299 pixels, and account for auxiliary training outputs. Adapt heads and unfreeze gradually. Label this transfer learning comparison explicitly. A smaller ResNet18 is a fallback if memory is limiting.
+- Record the exact backbone and weight identifier, preprocessing, frozen layers, normalization mode and optimizer groups in the run configuration and checkpoint. The owner handwrites the training workflow in Jupyter. Wait for explicit permission before fetching weights or training.
 
-**Gate.** Verify one forward pass, one backward pass and inspect a validation error. Record outcomes even if the small CNN loses.
+**Gate.** Verify forward and backward passes, confirm only intended parameters update, inspect validation errors and record the decision on fine-tuning for each stage.
 
 ### 4 · Save, reload and recover
 
@@ -197,7 +255,7 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 
 ## Change and progress log
 
-Update only when requested. Record actual outcomes and unresolved issues. If labels, splits or preprocessing change, version them and reassess affected checkpoints, metrics and cached explanations.
+Update after each substantive task, including partial progress and decisions. Record actual outcomes and unresolved issues. If labels, splits or preprocessing change, version them and reassess affected checkpoints, metrics and cached explanations.
 
 | Stage | Decision or evidence | Next step when requested |
 |---|---|---|
@@ -205,6 +263,9 @@ Update only when requested. Record actual outcomes and unresolved issues. If lab
 | 0 · Local setup complete · 2026-12-23 | Python 3.12.16; PyTorch 2.16.0; torchvision 0.29.2; Apple M5 / 16 GB / macOS 26.7.2 / arm64. MPS built and available; CPU and MPS calculations passed. Locked environment and ignore rules verified. Artifacts: `.python-version`, `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`. No experiments to repeat. | Wait for owner direction before milestone 1; no data audit, download or training started. |
 | 1 · Metadata and annotation audit in progress | Owner downloaded official v2 CSV and annotation archive and ran notebook audit; results and continuation notes below. No classes or split frozen. | Visual review of matched X-rays and boxes, then label dictionary review. |
 | 1 · Two-stage architecture approved | Supersedes subtype-only scope. Affects eligibility tables, split manifests, notebooks, checkpoints, calibration, inference, evaluation and app results. Prior audit remains valid. No trained experiments to repeat. | Audit Stage 1 reference labels and recount Stage 2 support before milestone 2. |
+| 1 · Full AO audit complete | Reviewed every raw classification, combination, mapped group and Part 1 study comparison. Existing filtered counts remain valid for their original criteria. | Audit Stage 1 eligibility before choosing Stage 2 classes. |
+| Handoff workflow | Added root AGENTS.md, live milestone tracker, notebook entry points and repository map. Documentation only. No experiments affected. | Stage 1 visibility eligibility audit remains next. |
+| Pretrained CNNs approved | Replaces the scratch-first milestone 3 plan. Independent head-first transfer learning with optional fine-tuning. DenseNet121 is proposed. No weights fetched, runs to repeat or changes to eligibility. | Continue milestone 1 visibility audit when requested. |
 
 ### Milestone 1 continuation notes
 
@@ -264,10 +325,69 @@ Owner explicitly delegated notebook edits to automate review-table handling and 
 
 Remaining Stage 2 decisions: review subtype definitions and feasibility with a qualified pediatric imaging reviewer; decide whether to restrict to radius-specific codes or explicitly accommodate both-bone patterns, and whether one-box eligibility matches the chosen task. Inspect unresolved images and class × cast × projection patient support before agreeing on 2–4 categories or named raw-code groups. If expert review is unavailable, record that limitation and use verified code-group labels rather than claiming validated fracture-subtype labels. The 114 patients in the leading radial SH-II group are total provisional support, not 114 held-out test patients; do not promise the illustrative 100-test-patient-per-class precision target. Retain all original audit results and raw values. Milestone 1 is not complete; no splits or training started.
 
-**Current handoff.** Milestone 1 continues under the approved two-stage architecture. Start with the full visibility audit described above. Earlier candidate tables describe subtype feasibility only. No split, training or additional downloads have been authorized.
+### Full AO inventory before class selection
 
-### Milestone 1 update — full AO inventory before class selection
+The [full inventory](ao_inventory.md) preserves all 107 nonblank raw strings plus blank, 50 distinct tokens, every combination, exact mappings, standalone counts and source links. This is a separate aggregate report. The notebook still contains the earlier filtered analysis. Of 20,327 views, 8,686 have one code, 5,472 have multiple codes (978 patients), and 6,169 have none. Splitting uses commas and semicolons and trims token whitespace only.
 
-See [AO inventory](ao_inventory.md) for all 107 nonblank raw strings plus blank, 50 split tokens, exact mappings, patient/image counts, flags, Part 1 comparison and sources. This complements the earlier filtered audit. It does not change eligibility. Full CSV has 8,686 single-code, 5,472 multiple-code and 6,169 uncoded images. Groups overlap. A companion code can be unresolved. No box-to-code attribution was inferred.
+#### Reference and interpretation
 
-Strict shaft greenstick (22 D/2.1) is present in 312 images from 82 patients, including 199 single-code images from 57 patients. Do not derive it from distal buckle codes. Distal complete M/3.1 is present even in Part 1. The pilot's greenstick counts and complete-fracture description cannot be reproduced under the audited mapping. Treat the paper as a comparison only. Styloid avulsion is frequent but mostly combined. Keep unresolved tokens separate and obtain reviewer input before clinical labeling. No class selection, splits, training or new archives. No experiments to repeat. Current scope remains milestone 1.
+[AO/OTA pediatric compendium, shaft tables S126–127](https://media.aofoundation.org/trauma/-/media/project/aocd/aotrauma/documents/classification/aoota_classification_2018_compendium.pdf?rev=8be490d5b65f44688bd11af197bbe55e#page=129) and [distal tables S128–129](https://media.aofoundation.org/trauma/-/media/project/aocd/aotrauma/documents/classification/aoota_classification_2018_compendium.pdf?rev=8be490d5b65f44688bd11af197bbe55e#page=131) define the patterns. [AO coding rules](https://surgeryreference.aofoundation.org/orthopedic-trauma/pediatric-trauma/further-reading/classification-of-childrens-fractures) explain paired bones and severity. 22 is shaft, 23 distal, r radius, u ulna. A bare 22 or 23 forearm prefix denotes a shared pattern in both bones. Separate r and u codes can describe distinct patterns. M means metaphysis, D shaft, E epiphyseal region. E/7 denotes styloid avulsion, outside SH I–IV. The suffix .1 indicates simple and .2 multifragmentary where applicable.
+
+Confidence applies to the code meaning only. High for direct table matches. The distal table names M/2.1 torus/buckle while the general reference uses broader incomplete terminology. Actual buckle morphology needs review. Never derive greenstick from M/2.1. SH variants use the E/1–4 family rule, with moderate confidence for differing suffixes or table inconsistencies. The [AO pediatric brochure p. 22](https://media.aofoundation.org/-/media/ao-surgery/pdf/pediatric-classification-brochure-2010.pdf?rev=5632d69ac2bc44c099478452f97589f5#page=22) supports radial E/4.2 as SH IV. The mapping is conservative and excludes unresolved variants below. Complete here groups only explicit M/3.1 and shaft D/4.1 or D/5.1.
+
+#### Group counts
+
+| Pattern | Patients | Images | Single patients | Single images | Visible images | Part 1 images |
+|---|---:|---:|---:|---:|---:|---:|
+| Distal metaphyseal torus/buckle | 2341 | 7378 | 1839 | 4636 | 6903 | 1819 |
+| Distal metaphyseal complete | 1239 | 6921 | 590 | 2946 | 6853 | 1682 |
+| Salter–Harris I | 34 | 118 | 30 | 88 | 80 | 50 |
+| Shaft greenstick | 82 | 312 | 57 | 199 | 305 | 88 |
+| Styloid avulsion | 592 | 3238 | 21 | 60 | 3133 | 860 |
+| Salter–Harris II | 275 | 1547 | 126 | 555 | 1437 | 416 |
+| Salter–Harris IV | 3 | 17 | 0 | 0 | 17 | 3 |
+| Shaft complete oblique/spiral | 3 | 16 | 2 | 4 | 16 | 4 |
+| Shaft complete transverse | 30 | 138 | 13 | 48 | 137 | 21 |
+| Salter–Harris III | 8 | 40 | 3 | 18 | 34 | 6 |
+| Shaft bowing | 13 | 46 | 8 | 24 | 41 | 0 |
+| Any mapped Salter–Harris | 320 | 1722 | 159 | 661 | 1568 | 475 |
+| Any mapped complete | 1261 | 7032 | 603 | 2998 | 6963 | 1707 |
+
+| Audit flag | Patients | Images | Single patients | Single images | Visible images | Part 1 images |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 token | 2666 | 8686 | 2666 | 8686 | 8007 | 2086 |
+| Paired code | 769 | 3246 | 720 | 2950 | 3227 | 729 |
+| 0 tokens | 2793 | 6169 | 0 | 0 | 165 | 1538 |
+| 2 tokens | 935 | 5106 | 0 | 0 | 5013 | 1318 |
+| Separate r and u prefixes | 918 | 5160 | 0 | 0 | 5069 | 1353 |
+| 3 tokens | 50 | 364 | 0 | 0 | 364 | 89 |
+| 4 tokens | 1 | 2 | 0 | 0 | 1 | 0 |
+| At least one unresolved token | 71 | 213 | 51 | 108 | 162 | 36 |
+
+5,472 multi-code images involve 978 patients. Paired-code and separate-prefix flags are syntax checks and can overlap. Even a single paired code can have just one box. The one-box provisional pool included 545 images coded 23-M/3.1 and 506 coded 23-M/2.1. Compare 773 coded views without boxes and 165 blank-AO views with boxes. Blank AO never establishes normality.
+
+#### Study cross-check
+
+- [Five-class pilot, methods and Table 1](https://www.mdpi.com/2313-433X/12/7/307) reports 940 of 5,031 Part 1 images, grouped as no fracture, buckle, greenstick, Salter–Harris and other. Table 1 totals 200 greenstick images. Only 88 Part 1 images carry a strict shaft greenstick token, including combinations. The table note calls complete M/4.x absent. No M/4.x occurs here, but 1,682 Part 1 images carry distal complete M/3.1 tokens. Of 5,031 images, 1,538 have blank AO. Blank fields alone cannot account for 4,091 exclusions. The exact mapping, negative rule and exclusions could not be reproduced from the paper. Do not assume which codes the authors reassigned.
+- [Fracture Morphology Classification, sections 2.2–2.3 and Figure 3](https://arxiv.org/pdf/2512.14196) reports transverse, greenstick, torus, Salter II and avulsion. The preprint uses anatomical masks to associate global codes with boxes and expands paired codes. All five families have plausible counterparts here. Its transverse category cannot be assumed identical to all M/3.1 fractures. The exact 18-code crosswalk and box assignments were not independently verified. Their patch counts and our image counts have different units.
+- The [original paper, p. 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC9122976/pdf/#page=6) repeats the same combination at 1,683 and 1,501. In this CSV the 1,501 row is standalone 23r-M/3.1.
+
+#### Interpretation for RubberBone
+
+- The 19 unresolved token spellings affect 213 images from 71 patients. Preserve malformed codes, inconsistent segment designations, suffix variants and carpal/hand codes for review. Valid companion codes contribute to inventory totals only. Do not automatically assign the whole image to that companion class.
+- Shaft greenstick has explicit 22r-D/2.1, 22u-D/2.1 and 22-D/2.1 entries. Only 57 patients have standalone greenstick codes. A shaft versus distal comparison could reward anatomy recognition instead of fracture pattern recognition.
+- Styloid avulsion occurs frequently alongside another injury. Only 21 patients have standalone avulsion codes. Consider a separate multi-injury analysis if requested. Neither multilabel classification nor a change to the approved two-stage architecture has been adopted.
+- Counts for any SH II code, standalone SH II codes and the earlier filtered radial one-box group are 275, 126 and 114 patients respectively. These answer different questions. Recalculate patient support under each proposed eligibility rule before comparing classes.
+
+### Current handoff
+
+Transfer learning is approved for both stages. See milestone 3 for head, loss and fine-tuning choices. The backbone is provisional. No model work has started.
+
+**Next task when requested — Stage 1 visibility eligibility audit.** Continue in `notebooks/01_metadata_audit.ipynb` from the full joined `audit`. The existing visibility versus box cross-check passed. The subtype-only sample excludes negative views and cannot establish binary eligibility.
+
+1. Count distinct images and patients by box presence × AO availability × uncertainty. Show counts before and after setting aside explicitly uncertain rows. Reconcile totals with 13,550 boxed and 6,777 unboxed views.
+2. Examine the 773 coded unboxed views and 165 uncoded boxed views. Validate study identifiers and laterality before comparing companion views. Count same-study disagreements and inspect matched examples from the existing Part 1 ZIP. Preserve each view's original annotation. A missing code does not establish a normal wrist.
+3. Record proposed positive, negative and unresolved rules with exclusion reasons, patient support and subgroup counts by projection, cast, hardware and exam timing. Agree on reference limitations with the owner.
+4. Then compare Stage 2 eligibility scenarios on accepted positives. Check the radius-only proposal against broader patterns, including both-bone and multi-code cases, with reviewer input. Decide how unsupported cases are handled before freezing classes.
+
+Milestone 1 remains open. No additional downloads, class freeze, splits or training. No experiments to repeat. Only the planning handoff changed in this update.
