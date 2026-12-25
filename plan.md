@@ -13,7 +13,7 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress · Cross-study audit verified, projection comparison pending |
+| 1 | Establish the data contract | In progress · Projection comparison verified, attribution pending |
 | 2 | Prevent leakage and create a reproducible benchmark | Not started |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
@@ -51,7 +51,8 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 - [x] Verify shared conflict and patient code counts in saved notebook.
 - [x] Reproduce provisional counts and verify 741 additions locally.
 - [x] Verify saved cells 17–25 and compare same-wrist study metadata.
-- [ ] Recount provisional class and projection support in notebook before deciding handling.
+- [x] Verify provisional class and projection support and chart.
+- [ ] Quantify multi-code share by class and inspect one-box paired examples before deciding handling.
 - [ ] Inspect paired overlays and review attribution and conflicting labels before freezing labels.
 - [ ] Complete provenance, remaining metadata checks, image duplication checks as images become available, and visual review. Document reviewer limitations.
 - [ ] Compare Stage 2 criteria, recount unique patients by subgroup and agree on both label dictionaries, routing, rejection and precision goals before milestone 2.
@@ -75,7 +76,7 @@ Paths are relative to the RubberBone root. Use these entry points before searchi
 | `backend/`, `frontend/`, `tests/` | Future API, study UI and checks |
 | `.gitignore` | Exclusions for local data, secrets, environment and artifacts. Clear case-level notebook outputs before committing. |
 
-Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1, then `stage1` and `stage1_counts` (positions 30–31), then `study_keys`, `study_summary` and `paired_studies` (32–33), then `pair_breakdown`, `mixed_pairs` and `mixed_no_uncertainty` (34–36). Positions 37–40 build `views`, `wide`, `pairs`, `mixed` and `review_pairs`. Positions 41–45 select `part1_pairs`, build `queue` and display eight pairs via `show_pair`. Positions 46–48 build `s1_review` and `stage1_support`. Positions 49–54 build `a` and summarize five groups and binary targets. Positions 55–61 define eligible, primary, secondary and shared_patients. Positions 62–68 define s2, standard, one, subtype_support, radius and strict. Positions 69–77 build pool, scenarios A–D and extra with ulna_only_extras and check conflicts. Positions 78–89 build x, review_needed, expanded_candidates, same and paired_boxes. Positions 90–96 select s2_queue, render previews and initialize s2_review_table with XML geometry. Position 97 displays the full private table. Positions 100–109 build E, populations, population_summary, population_support, comparison, class_distribution, added and new_patients and count conflicts. Positions 111–115 build conflict_frames, conflict_A, conflict_E and conflict_images and summarize patient codes. Position 117 builds provisional, A_provisional and E_provisional. Positions 118–121 summarize exclusions and patient_consistency. Positions 123–127 build wrist_differences, wrist_studies and age_comparison. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
+Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1, then `stage1` and `stage1_counts` (positions 30–31), then `study_keys`, `study_summary` and `paired_studies` (32–33), then `pair_breakdown`, `mixed_pairs` and `mixed_no_uncertainty` (34–36). Positions 37–40 build `views`, `wide`, `pairs`, `mixed` and `review_pairs`. Positions 41–45 select `part1_pairs`, build `queue` and display eight pairs via `show_pair`. Positions 46–48 build `s1_review` and `stage1_support`. Positions 49–54 build `a` and summarize five groups and binary targets. Positions 55–61 define eligible, primary, secondary and shared_patients. Positions 62–68 define s2, standard, one, subtype_support, radius and strict. Positions 69–77 build pool, scenarios A–D and extra with ulna_only_extras and check conflicts. Positions 78–89 build x, review_needed, expanded_candidates, same and paired_boxes. Positions 90–96 select s2_queue, render previews and initialize s2_review_table with XML geometry. Position 97 displays the full private table. Positions 100–109 build E, populations, population_summary, population_support, comparison, class_distribution, added and new_patients and count conflicts. Positions 111–115 build conflict_frames, conflict_A, conflict_E and conflict_images and summarize patient codes. Position 117 builds provisional, A_provisional and E_provisional. Positions 118–121 summarize exclusions and patient_consistency. Positions 123–127 build wrist_differences, wrist_studies and age_comparison. Positions 129–133 build provisional_support, projection_support, projection_patients, projection_images, projection_pct and the chart. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
 
 ## Instructions for every coding agent
 
@@ -490,10 +491,14 @@ Owner reports running cells 16–20. Saved notebook ends at position 117 (cell 1
 
 Saved cells 17–25 checked and rerun locally with CSV/XML and Part 1 membership. Both private table values matched. All previous provisional counts confirmed. Five E wrists each span two studies, median recorded age difference 1.1 years. Retaining flagged wrists remains proposed. Local provisional patient support in radius order A 1,215 / 148 / 69, E 1,293 / 370 / 138. Frontal/lateral patient counts A 875/1199, 146/145, 48/66 and E 956/1277, 365/357, 116/133. Patients overlap across projections. Only plan.md edited by agent. No experiments to repeat.
 
+### Stage 2 projection comparison verified
+
+Saved cells 26–30 executed. Rebuilt four tables from CSV/XML and matched saved HTML values, inspected saved chart. Local audit of 741 additions in radius order gives 164/2318, 440/735 and 137/252 added views within provisional E. One box in 20/376 frontal and 273/365 lateral additions. Potential co-injury shortcut and uncertain attribution remain unverified. Only plan.md changed by agent. No eligibility changes or experiments to repeat.
+
 ### Current handoff
 
 Transfer learning is approved for both stages. See milestone 3 for head, loss and fine-tuning choices. The backbone is provisional. No model work has started.
 
-**Next — after position 127 in notebooks/01_metadata_audit.ipynb, compare provisional class and projection support using provisional, radius and added.** Check view totals and overlapping patient counts. Stop before changing eligibility. Anatomical review at 94–97 pending. Clear private outputs before Git.
+**Next — after position 133 in notebooks/01_metadata_audit.ipynb, compare added shares using E_provisional, added and radius, then inspect one-box pairs with s2_queue, show_pair and s2_review_table (93–97).** Keep unknown attribution pending and stop before changing eligibility. Clear private outputs before Git.
 
 Milestone 1 remains open. No class freeze, downloads, splits or training.
