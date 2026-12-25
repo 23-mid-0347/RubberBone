@@ -4,7 +4,7 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 
 ## Start here for a new chat
 
-**Milestone 1 is in progress.** Owner approved 598 companion negatives. Keep 130 AO-only views under review. Five-group cells verified. Stage 1 populations verified. Stage 2 paired box comparison verified. Matched geometry verified, anatomical review pending. Classes undecided. Resume with the [current handoff](#current-handoff) in the owner’s notebook.
+**Milestone 1 is in progress.** Owner approved 598 companion negatives. Keep 130 AO-only views under review. Five-group cells verified. Stage 1 populations verified. Stage 2 paired box comparison verified. Stage 2 A baseline and E experimental selected. E confirmed as A plus 741 screened views, anatomical review pending. Classes undecided. Resume with the [current handoff](#current-handoff) in the owner’s notebook.
 
 **Approved design.** Start each stage with a pretrained CNN and train its new head first. Fine-tune only if validation warrants it. One unseen curated view goes to a visible-fracture classifier. Only confident positives reach a separate subtype classifier. Both can abstain. Neither model has been trained. The three radius-specific groups are a proposal. No class list or patient partition is frozen.
 
@@ -13,7 +13,7 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress · Stage 2 anatomical review pending |
+| 1 | Establish the data contract | In progress · Cross-study audit verified, projection comparison pending |
 | 2 | Prevent leakage and create a reproducible benchmark | Not started |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
@@ -45,7 +45,14 @@ A personal ML portfolio project for practicing pediatric wrist X-ray classificat
 - [x] Verify expanded scenarios and compare additional codes, exceptions and box counts locally.
 - [x] Verify paired box comparison and test Stage 2 matched preview locally.
 - [x] Verify 20 paired images and fill XML layout vocabulary in the review helper.
-- [ ] Inspect paired overlays and review attribution and conflicting labels before choosing scope.
+- [x] Confirm saved review displays contain all ten rows with populated observation, attribution, status and overlap fields.
+- [x] Select A as baseline and E as experimental for Stage 2 comparison.
+- [x] Confirm E membership and reproduce A/E aggregate comparison in Jupyter.
+- [x] Verify shared conflict and patient code counts in saved notebook.
+- [x] Reproduce provisional counts and verify 741 additions locally.
+- [x] Verify saved cells 17–25 and compare same-wrist study metadata.
+- [ ] Recount provisional class and projection support in notebook before deciding handling.
+- [ ] Inspect paired overlays and review attribution and conflicting labels before freezing labels.
 - [ ] Complete provenance, remaining metadata checks, image duplication checks as images become available, and visual review. Document reviewer limitations.
 - [ ] Compare Stage 2 criteria, recount unique patients by subgroup and agree on both label dictionaries, routing, rejection and precision goals before milestone 2.
 
@@ -68,7 +75,7 @@ Paths are relative to the RubberBone root. Use these entry points before searchi
 | `backend/`, `frontend/`, `tests/` | Future API, study UI and checks |
 | `.gitignore` | Exclusions for local data, secrets, environment and artifacts. Clear case-level notebook outputs before committing. |
 
-Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1, then `stage1` and `stage1_counts` (positions 30–31), then `study_keys`, `study_summary` and `paired_studies` (32–33), then `pair_breakdown`, `mixed_pairs` and `mixed_no_uncertainty` (34–36). Positions 37–40 build `views`, `wide`, `pairs`, `mixed` and `review_pairs`. Positions 41–45 select `part1_pairs`, build `queue` and display eight pairs via `show_pair`. Positions 46–48 build `s1_review` and `stage1_support`. Positions 49–54 build `a` and summarize five groups and binary targets. Positions 55–61 define eligible, primary, secondary and shared_patients. Positions 62–68 define s2, standard, one, subtype_support, radius and strict. Positions 69–77 build pool, scenarios A–D and extra with ulna_only_extras and check conflicts. Positions 78–89 build x, review_needed, expanded_candidates, same and paired_boxes. Positions 90–96 select s2_queue, render previews and initialize s2_review_table with XML geometry. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
+Notebook entry points in execution order are `df` → `box_counts` and `audit` for Stage 1, then `stage1` and `stage1_counts` (positions 30–31), then `study_keys`, `study_summary` and `paired_studies` (32–33), then `pair_breakdown`, `mixed_pairs` and `mixed_no_uncertainty` (34–36). Positions 37–40 build `views`, `wide`, `pairs`, `mixed` and `review_pairs`. Positions 41–45 select `part1_pairs`, build `queue` and display eight pairs via `show_pair`. Positions 46–48 build `s1_review` and `stage1_support`. Positions 49–54 build `a` and summarize five groups and binary targets. Positions 55–61 define eligible, primary, secondary and shared_patients. Positions 62–68 define s2, standard, one, subtype_support, radius and strict. Positions 69–77 build pool, scenarios A–D and extra with ulna_only_extras and check conflicts. Positions 78–89 build x, review_needed, expanded_candidates, same and paired_boxes. Positions 90–96 select s2_queue, render previews and initialize s2_review_table with XML geometry. Position 97 displays the full private table. Positions 100–109 build E, populations, population_summary, population_support, comparison, class_distribution, added and new_patients and count conflicts. Positions 111–115 build conflict_frames, conflict_A, conflict_E and conflict_images and summarize patient codes. Position 117 builds provisional, A_provisional and E_provisional. Positions 118–121 summarize exclusions and patient_consistency. Positions 123–127 build wrist_differences, wrist_studies and age_comparison. The earlier `visible_with_ao`, `candidate_boxes` and `one_box_candidates` omit unboxed views. Use them only for subtype exploration. `support_all` and `support_one_box` describe those provisional populations. `review_sample`, `review_table` and `geometry_checks` cover the small Part 1 review.
 
 ## Instructions for every coding agent
 
@@ -137,7 +144,7 @@ Startup and device-selection commands are documented in `README.md`. Git is init
 - Build a versioned mapping table with raw code, verified definition, reference, inclusion reason and reviewer. Ask a qualified pediatric imaging reviewer to confirm meanings. A friend in prosthetics can validate the exercise design. Never force buckle and greenstick apart if the code groups them.
 - Stage 1 starts with all 20,327 views. The 13,550 with fracture boxes are candidate positives, including multiple injuries and unsupported or missing AO codes. The 6,777 without boxes are candidate negatives for visible annotation only. A blank AO code cannot establish normality. Audit the 773 zero-box views with AO codes and 165 boxed views without AO separately. Compare other views from the same study without copying labels across views. Review matched examples with and without boxes.
 - Stage 1 primary views require the initial tag and neither cast nor metal tag. Reserve the remaining eligible views for secondary evaluation within held-out patients. Stage 1 excludes explicitly uncertain views. Include the 598 unboxed companions as negatives alongside 5,615 other candidate negatives. Retain 130 AO-only views for review outside the binary cohort. Stage 2 uncertainty exclusion remains proposed. Cross-tab visibility, AO availability and uncertainty with patient and image counts. Check support by age, cast, metal, projection and initial versus later exams. Agree on eligibility and treatment of ambiguous cases before accepting either cohort.
-- Stage 2 feasibility scenario A (proposal only) uses one fracture box, exactly one supported radius-specific code, frontal or lateral view, no metal tag, both cast states. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
+- Stage 2 baseline A uses primary positives, frontal or lateral view, one fracture box and one standalone supported radius code. Experimental E adds the 741 screened multi-code views in expanded_candidates to A. Proposed code groups are 23r-M/2.1 (buckle), 23r-M/3.1 (simple complete metaphyseal) and 23r-E/2.1 (Salter–Harris II). Recount after filters. Retain both-bone, multiple-code and other excluded positives for examining routing errors where eligible for Stage 1. Missing subtype labels do not prove an unsupported injury.
 - Produce separate inclusion flows and patient counts by label × cast × projection. Verify box overlays after transformations. Review definitions and feasibility before freezing classes. Use named code groups if clinical confirmation is unavailable. Define a rejection strategy and evaluation set for known unsupported fractures and false-positive referrals. Consider an explicit other category only with defensible labels. If rejection is unreliable, restrict subtype use to evaluated curated cases and report the limitation.
 
 **Gate.** Agree on both label dictionaries, routing and rejection criteria, target population, reviewer limitations and precision goals. Rough planning example — 100 independent test patients per class gives about ±8 percentage points around 80% coverage under a simple binomial approximation. A gap is less precise. Report sparse strata as descriptive with intervals. Do not manufacture sample size by counting views.
@@ -347,6 +354,10 @@ Owner ran through Section 7. Saved positions 78–89 have no errors. Local rerun
 
 Owner delegated review fields and checks. Updated notebook position 96 and this plan. Saved previews present. Local rerun matched all 20 stems and decoded images, verified 35 fracture boxes against counts and bounds. Seven pairs without intersecting rectangles and three with lateral intersections only. Anatomical fields default to unclear, attribution unknown and reviewer pending because fracture objects have no bone labels. No anatomical inspection performed. All code cells compiled. Tested initial creation and in-memory note preservation on rerun. No new private outputs saved. No experiment changes.
 
+### Stage 2 saved display check
+
+Owner ran the helper. Checked saved HTML outputs at positions 96–97. Both contain ten rows with no blank observation, attribution, reviewer status or overlap fields. The pasted table was incomplete. Geometry defaults do not establish anatomical attribution. Agent changed plan.md only. No experiments affected.
+
 ### Milestone 1 continuation notes
 
 Owner uses Jupyter notebooks for the entire ML workflow and writes audit/ML code themselves. Give focused notebook guidance and review; do not edit notebooks, install, download or train without explicit direction. Updating this plan was explicitly requested. No milestone 2 work authorized.
@@ -459,10 +470,30 @@ Confidence applies to the code meaning only. High for direct table matches. The 
 - Styloid avulsion occurs frequently alongside another injury. Only 21 patients have standalone avulsion codes. Consider a separate multi-injury analysis if requested. Neither multilabel classification nor a change to the approved two-stage architecture has been adopted.
 - Counts for any SH II code, standalone SH II codes and the earlier filtered radial one-box group are 275, 126 and 114 patients respectively. These answer different questions. Recalculate patient support under each proposed eligibility rule before comparing classes.
 
+### Stage 2 A/E comparison guidance
+
+Owner chose A baseline and E experimental. No E definition saved in A–D notebook or plan. Local CSV/XML rerun in memory verified proposed E = A plus expanded_candidates (741 multi-code views with only 23u- extras passing the existing unresolved screen, any box count). A 2,566 / 1,419 → E 3,307 / 1,775 views / patients, 57.44% → 74.03% of 4,467 primary positives by view. Added 374 patients including 356 new. E in radius order 2,319 / 1,293, 736 / 371, 252 / 138. Both have one conflicting study_keys group. Of 293 added one-box views, 273 lateral. Alternative D excluding review_needed includes 11 additional standalone multi-box views, verified 3,318 / 1,779. Confirm definition before adopting counts. No anatomical attribution verified. Only plan.md edited by agent. No experiments to repeat.
+
+### Stage 2 A/E verified
+
+Owner confirmed A plus 741 and ran all ten cells. Checked saved positions 100–109 including plot output and two pandas warnings at 104. Local CSV/XML rerun of nonplot calculations with full tuple gain keys reproduced counts above and exact added membership. Both populations share the same single conflicting study/side group, two views unavailable in Part 1 by ZIP membership. Across all studies 14 A and 27 E patients span codes. Proposed holding both conflicting views aside for Stage 2 pending review, no exclusions adopted. Only plan.md edited by agent. No training to repeat.
+
+### Stage 2 conflict audit verified
+
+Owner ran cells 11–15. Checked saved positions 111–115 and reran locally with CSV/XML and Part 1 membership. Same two conflicting views in A and E, neither available. Position 104 now uses tuple keys. In-memory sensitivity check only, setting aside those views leaves A 2,564 / 1,419 and E 3,305 / 1,775 with zero conflicting study/side groups. Remaining multiple-code patients A 13 (2 same-side across studies, 11 differing only between sides), E 26 (5 and 21). No exclusion adopted, no clinical conclusions. Agent edited plan.md only. No experiments to repeat.
+
+### Provisional Stage 2 study review
+
+Owner reports running cells 16–20. Saved notebook ends at position 117 (cell 16) plus empty 118. Local CSV/XML rerun through 117 and independent aggregate checks reproduced prior provisional counts and exact 741 additions. Same-wrist code differences A/E cover 2/5 wrists, 4/10 study-side groups, 6/15 eligible views, 0/2 available in Part 1. Each group has one candidate code and one recorded age. Across E wrists age differences range 1.0–4.4 years. Separate injuries unconfirmed. Agent edited plan.md only. No exclusions adopted or experiments to repeat.
+
+### Stage 2 cross-study audit verified
+
+Saved cells 17–25 checked and rerun locally with CSV/XML and Part 1 membership. Both private table values matched. All previous provisional counts confirmed. Five E wrists each span two studies, median recorded age difference 1.1 years. Retaining flagged wrists remains proposed. Local provisional patient support in radius order A 1,215 / 148 / 69, E 1,293 / 370 / 138. Frontal/lateral patient counts A 875/1199, 146/145, 48/66 and E 956/1277, 365/357, 116/133. Patients overlap across projections. Only plan.md edited by agent. No experiments to repeat.
+
 ### Current handoff
 
 Transfer learning is approved for both stages. See milestone 3 for head, loss and fine-tuning choices. The backbone is provisional. No model work has started.
 
-**Next — run updated position 96 in notebooks/01_metadata_audit.ipynb after reloading saved changes.** Requires s2_queue, same, wide, study_keys, strata, the Part 1 ZIP map and XML helpers. Review paired overlays locally with qualified input before anatomical attribution. In-memory notes do not survive restarts. Stop before accepting labels. Clear private outputs before Git.
+**Next — after position 127 in notebooks/01_metadata_audit.ipynb, compare provisional class and projection support using provisional, radius and added.** Check view totals and overlapping patient counts. Stop before changing eligibility. Anatomical review at 94–97 pending. Clear private outputs before Git.
 
-Milestone 1 remains open. No additional downloads, class freeze, splits or training. No experiments to repeat. Only the planning handoff changed in this update.
+Milestone 1 remains open. No class freeze, downloads, splits or training.
