@@ -2,7 +2,7 @@
 
 [Project plan](plan.md) · [AO inventory](ao_inventory.md) · [Audit notebook](notebooks/01_metadata_audit.ipynb)
 
-**Scope.** Notebook evidence through Cell 90 and an independent Part 1 rerun. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
+**Scope.** Saved notebook evidence through Cell 90 and independent local verification of proposed Cells 91–94. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
 
 **Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
 
@@ -11,7 +11,7 @@
 The owner reported using [GRAZPEDWRI-DX v2](https://figshare.com/articles/dataset/GRAZPEDWRI-DX/14825193/2). The [dataset paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9122976/) describes the projection and tag meanings in Figure 2 and Table 2. The audit reads `data/raw/dataset.csv` as UTF-8 with BOM handling, strings and preserved blanks. The 17 columns cover linkage, patient demographics, study and view, timing, AO classification, visibility and other flags, spacing and manufacturer.
 
 - **Linkage.** 20,327 rows, 6,091 distinct patients, no blank patient or image keys and no duplicate image keys. All 20,327 Pascal VOC files under `data/raw/folder_structure/pascalvoc/` matched one-to-one by filename stem. Trim object names and count `fracture` objects with bounding rectangles. No unmatched rows or missing fracture rectangles. The alternative annotation formats were outside this check.
-- **Geometry.** 18,090 fracture rectangles. Views with 0, 1, 2, 3 and 4 boxes numbered 6,777, 9,212, 4,137, 200 and 1. XML supplies locations without a bone-to-code assignment. All-image metadata counts exceed local pixel availability. `data/raw/images_part1.zip` contains 5,031 PNGs, read directly by archive membership.
+- **Geometry.** 18,090 fracture rectangles. Views with 0, 1, 2, 3 and 4 boxes numbered 6,777, 9,212, 4,137, 200 and 1. XML supplies locations without a bone-to-code assignment. All four image archives are now local. Historical Part 1 figures refer only to the 5,031 PNGs in the first ZIP.
 - **View fields.** Projection 1 frontal 10,086, 2 lateral 10,148, 3 oblique 93. Left 11,135 and right 9,192. Ages parsed numerically over 0.2–19.0 years. Plausibility and remaining metadata checks are open.
 - **Tags.** Assigned / blank counts were initial examination 10,861 / 9,466, cast 5,776 / 14,551, metal 708 / 19,619, diagnostic uncertainty 537 / 19,790 and visible fracture 13,550 / 6,777. An assigned value is `1`. Blanks mean unassigned in this analysis. They cannot certify absence or establish follow-up timing.
 - **AO.** 14,158 coded views include 8,686 single-token and 5,472 multi-token views. The [exact inventory](ao_inventory.md#exact-raw-values) preserves 107 nonblank raw strings and blank. Split on comma or semicolon and trim tokens without repairing punctuation. An early semicolon-only pass missed three views from one patient. Affected analyses were rerun. Of 50 tokens, 19 unresolved spellings involve 213 views and 71 patients. See the [token dictionary](ao_inventory.md#token-dictionary) and [coding references](ao_inventory.md#reference-and-interpretation).
@@ -138,7 +138,7 @@ Two other alternatives were explored. Removing the 23 review views directly from
 
 ### Approved conflict handling
 
-All scenarios contain one study-side group with disagreeing candidate codes. A and E share the same two affected views, unavailable in Part 1. The notebook sets both aside in Stage 2 only. All 741 additions remain and no within-group disagreements remain. Across all studies, patients spanning multiple codes fell from 14 to 13 in A and 27 to 26 in E. Of those remaining, 11 and 21 differ only across sides. The remaining 2 and 5 have same-side differences across studies. In E these cover 15 eligible views across ten study-side groups, with two images available locally. Recorded age differences of 1.0–4.4 years (median 1.1) make separate events plausible but unconfirmed. The owner approved retaining these patients with flags.
+All scenarios contain one study-side group with disagreeing candidate codes. A and E share the same two affected views, unavailable in Part 1. The notebook sets both aside in Stage 2 only. All 741 additions remain and no within-group disagreements remain. Across all studies, patients spanning multiple codes fell from 14 to 13 in A and 27 to 26 in E. Of those remaining, 11 and 21 differ only across sides. The remaining 2 and 5 have same-side differences across studies. In E these cover 15 eligible views across ten study-side groups, with two images available in Part 1. Recorded age differences of 1.0–4.4 years (median 1.1) make separate events plausible but unconfirmed. The owner approved retaining these patients with flags.
 
 | ID | A views / patients | E views / patients | A frontal / lateral patients | E frontal / lateral patients | Added share of E views |
 |---|---:|---:|---:|---:|---:|
@@ -231,18 +231,24 @@ The [version-specific DataCite record](https://api.datacite.org/dois/10.6084/m9.
 | dataset.csv | 1,850,724 | `f2e996300443654faa62983b7ef1b4c1` | Matched |
 | folder_structure.zip | 26,304,897 | `e484b434286428750e9c838a7ed6ada7` | Extracted XML audited, original ZIP unavailable for comparison |
 | images_part1.zip | 4,046,496,654 | `964fae38f2f2b6657463922838ddec0e` | Matched |
-| images_part2.zip | 4,122,307,169 | `4c0e859f24166584bbb34800040d9b71` | Pending |
-| images_part3.zip | 3,851,047,067 | `9c61c1acc2930d414d1e8141e265b01e` | Pending |
-| images_part4.zip | 4,207,646,096 | `d35abc668fcec0b5805048760fe448de` | Pending |
+| images_part2.zip | 4,122,307,169 | `4c0e859f24166584bbb34800040d9b71` | Matched |
+| images_part3.zip | 3,851,047,067 | `9c61c1acc2930d414d1e8141e265b01e` | Matched |
+| images_part4.zip | 4,207,646,096 | `d35abc668fcec0b5805048760fe448de` | Matched |
 
 Local SHA-256 fingerprints for reproducibility
 
 - CSV `55a53cbe9673e5f29ef0f2f6074ae791f1c27a3b48efadcd0b771225ff6379e8`
 - Part 1 `3fe5565a84f780119b28bd6294e73c6fedb1d9ad952f41975847eda25458a7c8`
 
+## Full image coverage
+
+The owner supplied Parts 2–4. The [combined checks](image_audit_guide.md#all-four-archives) ran locally outside Jupyter. All four release MD5 values matched. Parts 1–4 contain 5,031, 5,143, 4,842 and 5,311 PNGs respectively. The 20,327 distinct stems exactly matched the CSV and XML across 6,091 patients. This covers all 10,292 primary views, all 2,564 Scenario A views including 115 SH-II views from 69 patients, and all 139 unsupported candidates.
+
+All 20,327 decoded as Pillow `I;16`. Zero processing failures, constant images or invalid fracture box bounds. Across all four parts there were zero repeated hashes of mode, size and decoded pixels. This check does not detect altered near-duplicates or validate clinical attribution. Repeat if inputs change. Owner notebook reproduction is pending.
+
 ## Part 1 image availability
 
-The local [image audit](image_audit_guide.md) uses the original Part 1 ZIP listing before any lookup by stem. All 5,031 PNG entries have unique stems in the CSV. The 15,296 other CSV views are absent from this archive. This is partial coverage, not evidence of corruption.
+The local [image audit](image_audit_guide.md) uses the original Part 1 ZIP listing before any lookup by stem. All 5,031 PNG entries have unique stems in the CSV. The remaining 15,296 CSV views are in Parts 2–4. The following table preserves the original Part 1 comparison.
 
 | Group | Eligible views | Local views | Local patients |
 |---|---:|---:|---:|

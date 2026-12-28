@@ -121,13 +121,20 @@ Stop for review of any failures, box bounds issues, flat images or duplicates. K
 
 ## All four archives
 
-If using the complete release, place the three remaining image ZIPs beside Part 1 in `data/raw/` with their [official names](metadata_audit.md#release-and-license). Keep them compressed. Add a section after Cell 90. The following cells are independent of the Part 1 results and use the same Python imports plus `audit` and `annotation_dir`. Allow time for the complete scan. Do not display member names, hashes of individual images or failure records.
+Keep all four ZIPs compressed in `data/raw/` with their [official names](metadata_audit.md#release-and-license). Add the heading **Full archive checks** after Cell 90. Run the next four code blocks in order. After a kernel restart, rebuild `audit` and `annotation_dir` with notebook positions 1, 2, 10 and 11. The Part 1 scan can be skipped. Cell 93 prints progress after each archive, so allow several minutes. Do not display member names, hashes of individual images or failure records.
 
 ### Cell 91 — Match release checksums
 
 MD5 is used here only to compare against published file checksums. Reading in chunks keeps memory use small.
 
 ```python
+from pathlib import Path
+from zipfile import ZipFile
+from PIL import Image
+import hashlib
+import io
+import xml.etree.ElementTree as ET
+
 expected_md5 = [
     "964fae38f2f2b6657463922838ddec0e",
     "4c0e859f24166584bbb34800040d9b71",
