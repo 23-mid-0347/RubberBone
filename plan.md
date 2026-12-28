@@ -7,7 +7,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress · Cells 80–82 verified, policy approval pending |
+| 1 | Establish the data contract | In progress · Cell 90 and release verified, full archive coverage pending |
 | 2 | Prevent leakage and create a reproducible benchmark | Not started |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
@@ -25,6 +25,8 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | Entry point | Use |
 |---|---|
 | [Metadata audit](metadata_audit.md) | Aggregate findings, cohort filters, historical alternatives, limitations and [notebook map](metadata_audit.md#notebook-map) |
+| [Remaining metadata guide](age_audit_guide.md) | Owner-run Cells 83–86 and interpretation |
+| [Image audit guide](image_audit_guide.md) | Cells 87–90 for Part 1 and proposed 91–94 for all four archives |
 | [AO inventory](ao_inventory.md) | Raw strings, token dictionary, aggregate support, sources and study comparisons |
 | [Audit notebook](notebooks/01_metadata_audit.ipynb) | Owner’s local Jupyter workflow. Use the project kernel, with paths relative to the notebook directory |
 | [Working agreement](AGENTS.md) · [Setup](README.md) | Workflow, privacy and local environment. Python pin and dependencies in `.python-version`, `pyproject.toml` and `uv.lock` |
@@ -35,21 +37,29 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 ## Approved architecture and decisions
 
 - **Input and routing.** Use pixels from one unseen curated view. No reference boxes, metadata, filenames or known fracture status enter prediction. Train two independent classifiers. Stage 1 returns “no visible fracture on this view”, abstains, or routes a confident positive to Stage 2. If Stage 2 withholds a subtype, preserve the positive visibility result.
-- **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. ImageNet DenseNet121 is a proposal. No backbone selected, weights fetched or model trained.
+- **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. Use two independent torchvision ImageNet-pretrained ResNet18 instances. Keep frozen batch normalization statistics fixed. If validation warrants fine-tuning, start with `layer4` and the head, using a smaller learning rate for pretrained parameters. No weights fetched or model trained.
 - **Stage 1.** Use per-view fracture annotation. Exclude 537 explicit uncertainty views and retain 130 AO-only group views for review. Include 598 unboxed companions among 6,213 negatives. The owner selected initial-tagged views without cast or metal tags as primary (10,292 views / 4,697 patients). Reserve the other 9,368 eligible views for secondary assessment. [Evidence and rationale](metadata_audit.md#stage-1-visibility)
-- **Stage 2 comparison.** The owner selected A as baseline and E as experimental. A requires a frontal or lateral primary positive with one box and one standalone proposed radius code. E adds 741 screened multi-code views. This choice concerns the comparison. Final labels, exclusion rules and rejection policy remain open. [Scenarios and tradeoffs](metadata_audit.md#stage-2-scenario-comparison)
+- **Stage 2 demo.** Start with A and three working single-label radius IDs. Reconsider E only if validation suggests a need, particularly for minority classes. A requires a frontal or lateral primary positive with one box and one standalone proposed radius code. E adds 741 screened multi-code views. A paired A/E experiment is optional. The working IDs are 0 for `23r-M/2.1`, 1 for `23r-M/3.1` and 2 for `23r-E/2.1`. Working eligibility and evaluation are approved. Final label freeze awaits data-contract checks. [Scenarios and tradeoffs](metadata_audit.md#stage-2-scenario-comparison)
+
+### Simplified eligibility and evaluation
+
+- Exclude two conflicting study-side views from Stage 2 only. Retain different wrists and flag same-wrist differences across studies. Keep multiple targets, unresolved extras and missing AO outside supported training. Set aside the conflicting unsupported reference.
+- Use one patient partition across roles and stages. Protect calibration, locked test and practice cases. Stage 1 validation F1 with sensitivity and specificity monitoring, Stage 2 A macro F1 before withholding. Report confusion matrices, accuracy, precision, recall and F1, including Stage 2 class-wise metrics and balanced accuracy.
+- Assess calibration and use simple probability thresholds chosen on calibration data. Temperature scaling is conditional. Coverage of 80% is exploratory. Measure direct and routed rejection separately, report misses, abstentions, correct final subtype rates, coverage and answered errors. See [approved evaluation policy](metadata_audit.md#approved-evaluation-policy).
 
 ## Current progress
 
-**Milestone 1 is in progress.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Positions 193–195 of the notebook are complete.
+**Milestone 1 is in progress.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 205. [Part 1 coverage](metadata_audit.md#part-1-image-availability) is partial, with 604 of 2,564 A views available.
 
 | Working population | Views | Patients | Status |
 |---|---:|---:|---|
 | Stage 1 primary positives | 4,467 | 2,334 | Source for Stage 2 |
-| A after provisional conflict handling | 2,564 | 1,419 | Two views set aside |
-| E after the same handling | 3,305 | 1,775 | Includes all of A |
+| A after conflict handling | 2,564 | 1,419 | Two views set aside |
+| E deferred | 3,305 | 1,775 | Includes all of A |
 | Unsupported candidates | 139 | 82 | Exploratory rejection references |
-| Unassigned | 1,023 | 543 | No subtype score proposed |
+| Unassigned | 1,023 | 543 | No subtype scoring |
+
+**A-first selection.** Use `stage2_populations["A"]` within the appropriate future patient partition. The audit table `stage2_roles` assigns subtype IDs to all 3,305 E views. Filtering only on a nonmissing ID would include the 741 deferred additions. Preserve their role separately.
 
 The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels agree. Of the primary positive patients, 82 span multiple evaluation roles. Stage 1 primary and secondary populations also share 815 patients. A future common patient partition must cover both stages and all roles. No patient split or class freeze exists.
 
@@ -58,11 +68,18 @@ The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels ag
 - [x] Verify core metadata, AO inventory, XML linkage, visibility, companion groups and Stage 1 selections.
 - [x] Compare A–E, investigate conflicts and projection effects, verify annotation geometry and account for every primary positive.
 - [x] Reproduce the proposed dictionary, roles, per-view ID consistency and patient overlap through Cell 82.
-- [ ] Agree on working subtype labels, common evaluation groups, rejection denominators and treatment of conflicts. [Policy proposal](metadata_audit.md#proposed-evaluation-policy)
-- [ ] Finish age, study, timing, tag semantics, spacing, manufacturer and osteopenia checks. Confirm subgroup support and review any inconsistent metadata.
-- [ ] Document release, checksums, license, attribution and permitted display. Check duplicate image hashes as images become available.
-- [ ] Complete visual review, resolve or document attribution limits and record reviewer qualifications. Geometry alone cannot validate a subtype.
-- [ ] Agree on both label dictionaries, routing, rejection, target populations and realistic precision goals before milestone 2.
+- [x] Review prior model targets, inference inputs and checkpoint suitability for a practical transfer-learning demo.
+- [x] Choose ImageNet ResNet18 for both stages and A first with E deferred.
+- [x] Accept the three working AO code groups and review the simplified evaluation design.
+- [x] Approve simplified eligibility, conflict handling, A-first scoring, withholding and exploratory rejection policy.
+- [x] Test one compact section for age, recorded gender, study keys, timing, spacing, manufacturer, osteopenia and subgroup counts locally.
+- [x] Verify Cells 83–86 and document age and timing flags. No age exclusions applied. Confirm age scope at contract review.
+- [x] Verify Part 1 availability, decoding, box bounds and exact pixel duplicates locally.
+- [x] Verify saved Part 1 results through Cell 90.
+- [ ] Confirm archive coverage and verify checksums, decoding and combined duplicates before partitioning.
+- [x] Document [release, available checksums, license and display terms](metadata_audit.md#release-and-license). Original annotation ZIP unavailable for checksum verification.
+- [ ] Document visual review coverage, reviewer qualifications and unresolved attribution limits. Geometry alone cannot validate a subtype.
+- [ ] Finalize label dictionaries, target population, reviewer limitations and realistic precision goals before milestone 2.
 
 ## Later milestones
 
@@ -70,14 +87,27 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Benchmark.** Split patients before augmentation. Proposed proportions are 65% training, 15% validation, 10% calibration and 10% test, subject to support and a separate practice pool. Save manifests, seed and checksums. Check duplicates and leakage. Use one score-independent view per patient for primary analysis and patient-aware uncertainty for all-view results.
 - **Training and reliability.** Verify image range, aspect ratio, padding and box alignment. Proposed starting point is 224 pixels, float32, small batches and MPS with CPU fallback. Validate gradients and tiny-sample overfitting. Keep frozen batch normalization fixed. Compare checkpoints using validation only. Save best and resumable states with label order, preprocessing and calibration. Verify fresh-process recovery. Select thresholds on calibration data and reserve test for a locked comparison.
-- **Evaluation and delivery.** Compare answered-case errors and coverage with no withholding and random withholding at matched coverage. Examine subgroup reliability, unsupported referrals, attribution sanity checks and shortcut risks. Package identical inference and preprocessing. Keep references hidden until answer submission. Ground any later chatbot in approved evidence, test abstention and privacy, and check licensing and costs before release.
+- **Evaluation and delivery.** Report answered-case errors and coverage. Random withholding at matched coverage is an optional comparison. Examine subgroup reliability, unsupported referrals, attribution sanity checks and shortcut risks. Package identical inference and preprocessing. Keep references hidden until answer submission. Ground any later chatbot in approved evidence, test abstention and privacy, and check licensing and costs before release.
 
 ## Change and progress log
 
 - **Milestone 0 completed 2026-12-23.** Native arm64 Python 3.12.16, PyTorch 2.16.0 and torchvision 0.29.2 on Apple M5, 16 GB, macOS 26.7.2. Locked offline setup and CPU/MPS calculations passed. No experiment seed selected.
 - **Milestone 1.** Two independent pretrained classifiers superseded subtype-only and scratch-first proposals. Historical results and configurations are preserved in the [metadata audit](metadata_audit.md) and [AO inventory](ao_inventory.md).
 - **Latest verification.** Owner saved Cells 80–82. Local read-only CSV/XML rerun reproduced both assertions and the saved overlap outputs. Consolidated aggregate history into `metadata_audit.md` and shortened `plan.md`. Notebook and AO inventory unchanged. No experiments to repeat.
+- **Prior model review (discussion only).** Checked the [five-class pilot](https://www.mdpi.com/2313-433X/12/7/307) (extended DenseNet-169 macro F1 0.516), [AO region detector](https://pubmed.ncbi.nlm.nih.gov/38308069/) (four bone/region targets) and [morphology preprint, Table 1](https://arxiv.org/pdf/2512.14196) (F1 0.6771 full-image multilabel, 0.7630 reference crops, at best 0.2786 predicted crops). Different targets and inputs prevent direct comparison. See [mapping limitations](ao_inventory.md#study-cross-check). Reuse of any GRAZ-trained weights would require license and patient overlap checks. No compatible checkpoint verified. Only plan.md changed. No policy adopted, downloads, training or reruns.
+- **Deployment-focused review.** Owner prioritizes learning and a consistent educational demo using CNN transfer learning. Reviewed [fracture ResNet50](https://huggingface.co/yakshpanchal/bone-fracture-resnet50) (binary weights listed, patient provenance unclear), [MURA implementation](https://github.com/pyaf/DenseNet-MURA-PyTorch) (abnormality), and [wrist YOLO](https://github.com/RuiyangJu/Bone_Fracture_Detection_YOLOv8) (detector on our dataset). Proposed [ImageNet ResNet18](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html) for both independent models and A first with E deferred for the demo, pending owner choice. Prior A/E selection remains recorded. Only plan.md edited. Documentation review only, no checkpoint downloaded or tested, no deployment rights established. No rerun needed.
+- **Owner approval.** ImageNet ResNet18 replaces the DenseNet121 proposal. A first supersedes the planned two-model Stage 2 comparison. Use validation to decide whether to revisit E before locked testing. Prepared the eight-decision handoff in chat. Checked plan.md and local references. No code or data changes, no experiments to repeat.
+
+- **Simplified policy review.** Confirmed the owner’s working IDs and conditional fine-tuning sequence against the handoff. Reviewed the audit and AO inventory. Flagged the distinction between assigned labels and A membership. At that review the policy was still pending. Only plan.md changed. No experiments to repeat.
+
+- **Owner approval and age precheck.** Simplified policies approved. Updated plan.md, metadata_audit.md and README.md and added age_audit_guide.md. Local CSV/XML reconstruction through Cell 82 and aggregate age checks found 73 views aged 18+ and a rare recorded gender code. No new exclusion. Owner notebook reproduction pending. No training or experiments to repeat.
+
+- **Compact audit approved.** Owner wants to finish the audit in this chat before moving on. Replaced the earlier age-only exercise in age_audit_guide.md. Tested all four proposed cells against local CSV/XML notebook dependencies, recorded aggregate results in metadata_audit.md. No new exclusions. Only documentation changed. Image and provenance checks remain separate.
+
+- **Part 1 audit.** Saved Cells 83–86 matched all rerun outputs. Tested image_audit_guide.md locally, documented aggregate results in metadata_audit.md. After replacing an invalid XML size assumption with PNG dimensions, 5,031 decoded, zero flat images, invalid fracture rectangles or exact pixel duplicates. Other archives and near-duplicates remain unchecked. Only documentation changed by agent. No experiments to repeat.
+
+- **Archive and license review.** Saved Cells 87–90 matched a read-only rerun. CSV and Part 1 match Figshare v2. DataCite records CC BY 4.0. Updated README.md, metadata_audit.md, image_audit_guide.md and plan.md. New scan tested on Part 1 only. Recommend all four ZIPs because just 15 of 69 A SH-II patients are available. No dataset files downloaded or eligibility changes. Repeat scan on combined archives.
 
 ## Current handoff
 
-**Decide the working Stage 2 evaluation policy.** Review [evaluation roles and consistency](metadata_audit.md#evaluation-roles-and-consistency) with the [notebook](notebooks/01_metadata_audit.ipynb) at positions 186–195. Use `stage2_label_map`, `stage2_populations`, `stage2_roles` and `role_overlap`. Confirm whether to keep the provisional conflict exclusions, three AO IDs, common held-out comparisons and separate direct versus routed rejection rates. Stop at a recorded decision. No class freeze, split, threshold selection, downloads or training.
+**Verify full image coverage** using [proposed Cells 91–94](image_audit_guide.md#all-four-archives) after position 205 of [the notebook](notebooks/01_metadata_audit.ipynb). Requires original images_part1.zip through images_part4.zip in data/raw, Cell 89 imports, audit and annotation_dir. Only Part 1 present at last check. Owner obtains remaining ZIPs or explicitly authorizes downloads. Review failures and duplicate groups before final audit decisions on age, reviewer limitations and precision. Stay in Milestone 1.

@@ -2,9 +2,9 @@
 
 [Project plan](plan.md) · [AO inventory](ao_inventory.md) · [Audit notebook](notebooks/01_metadata_audit.ipynb)
 
-**Scope.** Aggregate evidence through notebook Cell 82. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
+**Scope.** Notebook evidence through Cell 90 and an independent Part 1 rerun. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
 
-**Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. The provisional subtype comparison includes 2,564 baseline views and 741 additions. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
+**Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
 
 ## Data and annotation checks
 
@@ -15,6 +15,18 @@ The owner reported using [GRAZPEDWRI-DX v2](https://figshare.com/articles/datase
 - **View fields.** Projection 1 frontal 10,086, 2 lateral 10,148, 3 oblique 93. Left 11,135 and right 9,192. Ages parsed numerically over 0.2–19.0 years. Plausibility and remaining metadata checks are open.
 - **Tags.** Assigned / blank counts were initial examination 10,861 / 9,466, cast 5,776 / 14,551, metal 708 / 19,619, diagnostic uncertainty 537 / 19,790 and visible fracture 13,550 / 6,777. An assigned value is `1`. Blanks mean unassigned in this analysis. They cannot certify absence or establish follow-up timing.
 - **AO.** 14,158 coded views include 8,686 single-token and 5,472 multi-token views. The [exact inventory](ao_inventory.md#exact-raw-values) preserves 107 nonblank raw strings and blank. Split on comma or semicolon and trim tokens without repairing punctuation. An early semicolon-only pass missed three views from one patient. Affected analyses were rerun. Of 50 tokens, 19 unresolved spellings involve 213 views and 71 patients. See the [token dictionary](ao_inventory.md#token-dictionary) and [coding references](ao_inventory.md#reference-and-interpretation).
+
+### Age and recorded gender
+
+Saved [Cells 83–86](age_audit_guide.md) matched the local CSV/XML rerun. All 20,327 ages parsed. The median across views is 11.2 years. There are 73 views at age 18 or above, including 35 in Stage 1 primary and two in A. Review the intended age scope before changing eligibility. All 10,842 study-side groups have a consistent age. Across studies 1,378 patients have multiple ages. The recorded gender field is stable within all 6,091 patients. Preserve F, M and the rare O value without inferring its meaning. Avoid reporting outcomes for tiny subgroups.
+
+Stage 1 primary median ages per view are 12.2 for negatives and 10.0 for positives. A medians in ID order are 10.45, 9.5 and 11.0. These are distribution checks. Repeated views give some patients more weight.
+
+### Timing, spacing and other tags
+
+All 10,842 study-side groups have populated linkage keys. Initial tags vary within 42 groups across the full dataset, including the 41 mixed-timing exact projection pairs reported below. Retain the approved per-view initial-tag rule. An unmarked timing tag cannot establish follow-up. No chronology was inferred.
+
+All spacing values parsed and were positive. Siemens accounts for 20,215 views at 0.144 and Agfa for 112 at 0.143. Device and recorded spacing coincide in this export, so their effects cannot be separated from these counts. Osteopenia is tagged on 2,473 views and unmarked on 17,854. Only two Stage 1 primary views carry the tag. No additional filter is supported by these checks alone.
 
 ### Visibility and AO availability
 
@@ -108,7 +120,7 @@ No views overlap. The 815 shared patients rule out treating secondary as an inde
 
 Start from the 4,467 Stage 1 primary positives from 2,334 patients. Restrict to 4,433 frontal or lateral views, still 2,334 patients. These include 46 blank, 834 multiple and 3,553 single AO strings. One fracture box leaves 3,298 views / 2,007 patients, including 2,935 / 1,707 with one nonblank code.
 
-**Proposed dictionary.** The notebook maps 0 to `23r-M/2.1` (buckle), 1 to `23r-M/3.1` (simple complete metaphyseal) and 2 to `23r-E/2.1` (Salter–Harris II). The radius prefix matters. A single bare forearm code can describe both bones. Do not derive a separate distal greenstick class. Use the [AO reference](ao_inventory.md#reference-and-interpretation) for interpretation limits. Counts below are image-level AO groups before conflict handling, given as views / patients.
+**Approved working dictionary.** The notebook maps 0 to `23r-M/2.1` (buckle), 1 to `23r-M/3.1` (simple complete metaphyseal) and 2 to `23r-E/2.1` (Salter–Harris II). The radius prefix matters. A single bare forearm code can describe both bones. Do not derive a separate distal greenstick class. Use the [AO reference](ao_inventory.md#reference-and-interpretation) for interpretation limits. Counts below are image-level AO groups before conflict handling, given as views / patients.
 
 | Scenario | Eligibility within standard projections | Total | ID 0 | ID 1 | ID 2 |
 |---|---|---:|---:|---:|---:|
@@ -118,15 +130,15 @@ Start from the 4,467 Stage 1 primary positives from 2,334 patients. Restrict to 
 | D | Exactly one target occurrence, other tokens allowed, any positive box count | 3,341 / 1,789 | 2,343 / 1,302 | 746 / 376 | 252 / 138 |
 | E | A plus screened multi-code views, any positive box count for additions | 3,307 / 1,775 | 2,319 / 1,293 | 736 / 371 | 252 / 138 |
 
-**Owner selected A as baseline and E as experimental.** A limits annotation ambiguity but has sparse minority classes. B adds only 11 standalone views. C adds 304 multi-code views, 280 lateral, and a single box cannot identify the target bone. D maximizes support but admits unresolved combinations. Of the standard projections, 1,089 had zero target occurrences, 3,341 had one and three had two. Multiple targets remain outside the single-label proposal.
+**Historical comparison.** The owner now starts with A alone. E is deferred unless validation warrants reconsideration before locked testing. A limits annotation ambiguity but has sparse minority classes. B adds only 11 standalone views. C adds 304 multi-code views, 280 lateral, and a single box cannot identify the target bone. D maximizes support but admits unresolved combinations. Of the standard projections, 1,089 had zero target occurrences, 3,341 had one and three had two. Multiple targets remain outside the single-label proposal.
 
 **How E was constructed.** The 764 multi-code additions in D over B span 385 patients, 26 trimmed strings and 23 sorted combinations. Exactly 746 passed the requirement that every extra token start with `23u-`. Exclude 18 failing that rule and five further views with unresolved tokens. The screen checked `23u-E/1`, `23u-M/2.` and `72B.(b)` in this pool. Retain 741 views from 374 patients, including 356 patients new to A. E covers 74.03% of primary positive views versus A's 57.44% before conflict handling. These percentages measure eligibility.
 
 Two other alternatives were explored. Removing the 23 review views directly from D gives 3,318 / 1,779 and includes the 11 standalone multi-box views excluded from E. Adding two standalone paired-bone groups to A as separate strings gives 2,780 / 1,608, including 181 / 167 for `23-M/2.1` and 33 / 33 for `23-M/3.1`. Neither alternative defines the selected comparison.
 
-### Provisional conflict handling
+### Approved conflict handling
 
-All scenarios contain one study-side group with disagreeing candidate codes. A and E share the same two affected views, unavailable in Part 1. The notebook provisionally sets both aside in Stage 2 only. All 741 additions remain and no within-group disagreements remain. Across all studies, patients spanning multiple codes fell from 14 to 13 in A and 27 to 26 in E. Of those remaining, 11 and 21 differ only across sides. The remaining 2 and 5 have same-side differences across studies. In E these cover 15 eligible views across ten study-side groups, with two images available locally. Recorded age differences of 1.0–4.4 years (median 1.1) make separate events plausible but unconfirmed. Retaining these patients with flags is proposed.
+All scenarios contain one study-side group with disagreeing candidate codes. A and E share the same two affected views, unavailable in Part 1. The notebook sets both aside in Stage 2 only. All 741 additions remain and no within-group disagreements remain. Across all studies, patients spanning multiple codes fell from 14 to 13 in A and 27 to 26 in E. Of those remaining, 11 and 21 differ only across sides. The remaining 2 and 5 have same-side differences across studies. In E these cover 15 eligible views across ten study-side groups, with two images available locally. Recorded age differences of 1.0–4.4 years (median 1.1) make separate events plausible but unconfirmed. The owner approved retaining these patients with flags.
 
 | ID | A views / patients | E views / patients | A frontal / lateral patients | E frontal / lateral patients | Added share of E views |
 |---|---:|---:|---:|---:|---:|
@@ -146,7 +158,7 @@ Before screening, 342 matched pairs had the same normalized code combination. Fr
 | Frontal | 20 | 347 | 9 | 376 | 351 (93.35%) |
 | Lateral | 273 | 88 | 4 | 365 | 87 (23.84%) |
 
-There were 301 views with fewer boxes than tokens, 438 with equal counts and two with more. An equal-count rule would retain 438 views from 355 patients, including 84, 280 and 74 views by target ID. It removes 278 lateral but only 25 frontal views without establishing correspondence. Keep this as sensitivity analysis pending approval. Anatomical observations remain uncertain. Qualified review or explicit documentation of its absence is required before interpreting subtype results.
+There were 301 views with fewer boxes than tokens, 438 with equal counts and two with more. An equal-count rule would retain 438 views from 355 patients, including 84, 280 and 74 views by target ID. It removes 278 lateral but only 25 frontal views without establishing correspondence. Equal counts remain a sensitivity analysis only. Anatomical observations remain uncertain. Qualified review or explicit documentation of its absence is required before interpreting subtype results.
 
 ## Exclusion accounting
 
@@ -167,9 +179,9 @@ Of 805 exact paired strings (673 M/2.1 and 132 M/3.1), ten were counted as obliq
 
 ### Unsupported reference evidence
 
-Rechecking the full study-side groups yielded 127 candidate views with matching nonblank companion strings, nine singletons, three with blank companions and one disagreement that persisted after token normalization. Set the disagreement aside provisionally, retain evidence flags and leave Stage 1 unchanged. Agreement is not independent clinical validation.
+Rechecking the full study-side groups yielded 127 candidate views with matching nonblank companion strings, nine singletons, three with blank companions and one disagreement that persisted after token normalization. Set the disagreement aside, retain evidence flags and leave Stage 1 unchanged. Agreement is not independent clinical validation.
 
-| Group after provisional removal | Views | Patients |
+| Group after conflict removal | Views | Patients |
 |---|---:|---:|
 | Both-bone shaft | 35 | 20 |
 | Radius shaft | 31 | 17 |
@@ -184,10 +196,10 @@ The distal radius group tests a closer anatomical comparison. Shaft cases may be
 
 **Verified through Cells 80–82.** Roles partition the 4,467 primary positives by view. A and E shared all 2,564 baseline views with identical IDs. The role lookup matches E on all 3,305 labeled views. Every one of the remaining 1,162 views has a missing subtype ID.
 
-| Role | Views | Patients | Proposed use |
+| Role | Views | Patients | Working use |
 |---|---:|---:|---|
-| Baseline supported | 2,564 | 1,419 | Common primary comparison |
-| Experimental addition | 741 | 374 | Common secondary comparison |
+| Baseline supported | 2,564 | 1,419 | Initial supported cohort |
+| Experimental addition | 741 | 374 | Deferred additions |
 | Unsupported candidate | 139 | 82 | Exploratory rejection assessment |
 | Unassigned | 1,023 | 543 | No subtype scoring |
 
@@ -202,11 +214,52 @@ The diagonal below counts unique patients per role. Off-diagonal cells count pat
 
 Among 2,334 patients, 2,252 appear in one role, 80 in two and two in three. The 18 shared patients explain why 374 addition patients increase the total by 356. A future shared patient partition must precede stage and role filtering, including calibration and practice. No partition exists.
 
-### Proposed evaluation policy
+### Approved evaluation policy
 
-Compare the two training populations with the same preprocessing, backbone and held-out patients. Evaluate Stage 2 directly on reference-eligible views, then evaluate predicted routing from the same input pixels. For each candidate class count correct final labels and any issued labels over all eligible true cases, including upstream misses and abstentions. Report coverage, error among answers, the coverage gap across classes and uncertainty intervals. With zero answers, conditional error is undefined.
+Start with A. Use validation F1 for Stage 1 with sensitivity and specificity, and macro F1 before withholding for Stage 2. If E is revisited, compare on the same held-out A cases. Keep additional views separate. Assess sigmoid and maximum softmax confidence, optionally fit temperature scaling and choose thresholds on calibration data. Evaluate Stage 2 directly on reference-eligible views, then evaluate predicted routing from the same input pixels. For each candidate class count correct final labels and any issued labels over all eligible true cases, including upstream misses and abstentions. Report coverage, error among answers, the coverage gap across classes and uncertainty intervals. With zero answers, conditional error is undefined.
 
-For the exploratory unsupported group, report two rates over the same held-out candidates. Count any supported label issued by Stage 2 when called directly, then count any supported label issued through the full pipeline. Report Stage 1 misses and abstentions separately. Also measure false-positive referrals from Stage 1 negatives. Restrict advice if rejection is unreliable. An 80% coverage target is exploratory. Even 100 independent test patients per class give roughly ±8 percentage points near 80% under a simple binomial approximation. Baseline ID 2 has only 69 patients before splitting. Precision goals and reviewer limitations remain open.
+For the exploratory unsupported group, report two rates over the same held-out candidates. Count any supported label issued by Stage 2 when called directly, then count any supported label issued through the full pipeline. Also report issuance among those routed, with raw counts and uncertainty. Report Stage 1 misses and both stages’ abstentions separately. Also measure false-positive referrals from Stage 1 negatives. Restrict advice if rejection is unreliable. An 80% coverage target is exploratory. Even 100 independent test patients per class give roughly ±8 percentage points near 80% under a simple binomial approximation. Baseline ID 2 has only 69 patients before splitting. Precision goals and reviewer limitations remain open.
+
+## Release and license
+
+**Attribution.** Eszter Nagy, Michael Janisch, Franko Hrzic, Erich Sorantin and Sebastian Tschauner (2022). [GRAZPEDWRI-DX, version 2](https://doi.org/10.6084/m9.figshare.14825193.v2). Figshare. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). RubberBone filters views and groups annotation codes for educational evaluation. Original files remain unchanged. See the [dataset paper](https://doi.org/10.1038/s41597-022-01328-z).
+
+The [version-specific DataCite record](https://api.datacite.org/dois/10.6084/m9.figshare.14825193.v2) explicitly identifies CC BY 4.0. The [Figshare version API](https://api.figshare.com/v2/articles/14825193/versions/2) returned empty license fields but provides the release manifest below. Under the [license terms](https://creativecommons.org/licenses/by/4.0/legalcode), sharing and adaptation including display are permitted with attribution. Preserve supplied notices, link the source and license, state actual changes such as resizing or overlays and avoid implying endorsement or adding restrictions. Privacy and other rights still apply. Keep raw cases out of Git and public audit reports. Before public display review the specific examples for identifying information and include credit in the app.
+
+| Release file | Bytes | Figshare MD5 | Local status |
+|---|---:|---|---|
+| dataset.csv | 1,850,724 | `f2e996300443654faa62983b7ef1b4c1` | Matched |
+| folder_structure.zip | 26,304,897 | `e484b434286428750e9c838a7ed6ada7` | Extracted XML audited, original ZIP unavailable for comparison |
+| images_part1.zip | 4,046,496,654 | `964fae38f2f2b6657463922838ddec0e` | Matched |
+| images_part2.zip | 4,122,307,169 | `4c0e859f24166584bbb34800040d9b71` | Pending |
+| images_part3.zip | 3,851,047,067 | `9c61c1acc2930d414d1e8141e265b01e` | Pending |
+| images_part4.zip | 4,207,646,096 | `d35abc668fcec0b5805048760fe448de` | Pending |
+
+Local SHA-256 fingerprints for reproducibility
+
+- CSV `55a53cbe9673e5f29ef0f2f6074ae791f1c27a3b48efadcd0b771225ff6379e8`
+- Part 1 `3fe5565a84f780119b28bd6294e73c6fedb1d9ad952f41975847eda25458a7c8`
+
+## Part 1 image availability
+
+The local [image audit](image_audit_guide.md) uses the original Part 1 ZIP listing before any lookup by stem. All 5,031 PNG entries have unique stems in the CSV. The 15,296 other CSV views are absent from this archive. This is partial coverage, not evidence of corruption.
+
+| Group | Eligible views | Local views | Local patients |
+|---|---:|---:|---:|
+| Full audit | 20,327 | 5,031 | 1,499 |
+| Stage 1 primary | 10,292 | 2,564 | 1,166 |
+| Primary negative | 5,825 | 1,480 | 731 |
+| Primary positive | 4,467 | 1,084 | 568 |
+| Stage 1 secondary | 9,368 | 2,322 | 487 |
+| Stage 2 A | 2,564 | 604 | 346 |
+| A ID 0 | 2,154 | 523 | 305 |
+| A ID 1 | 295 | 58 | 30 |
+| A ID 2 | 115 | 23 | 15 |
+| Unsupported candidates | 139 | 44 | 23 |
+
+A patient counts as local with at least one matching view. Recheck all intended archives together before partitioning, including across-archive duplicates. Availability alone does not change eligibility.
+
+**Verified locally.** The first pass assumed XML size fields were populated and yielded no usable checks. The corrected scan used actual PNG dimensions. All 5,031 entries decoded as single-channel 16-bit images (Pillow `I;16`). Zero read failures, constant images, out-of-bounds or nonpositive fracture rectangles, or repeated decoded-pixel hashes. Bounds do not verify anatomical alignment. The hash covers mode, dimensions and pixel bytes, so altered near-duplicates are outside this result. Preserve 16-bit information during future preprocessing checks.
 
 ## Notebook map
 
@@ -225,6 +278,8 @@ Positions count all cells from one in [01_metadata_audit.ipynb](notebooks/01_met
 | 172–184 | Cells 62–73. `unsupported_candidates`, `reference_audit`, `unsupported_provisional` |
 | 186–191 | Cells 74–79. `stage2_label_map`, `stage2_populations`, `label_support`, `stage2_roles`, `role_summary` |
 | 193–195 | Cells 80–82. `baseline_labels`, `experimental_labels`, `role_labels`, `patient_role_matrix`, `role_overlap` |
+| 197–200 | Cells 83–86. Remaining metadata and cohort summaries using `meta`, `groups` and `spacing` |
+| 202–205 | Cells 87–90. Part 1 listing, cohort coverage, decoding and duplicate checks with `availability_summary`, `checks` and `duplicate_groups` |
 
 ## Prior research context
 

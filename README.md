@@ -1,6 +1,6 @@
 # RubberBone
 
-A local pediatric wrist X-ray classification study project. See [plan.md](plan.md) for scope and milestones.
+A local pediatric wrist X-ray classification study project. See the [project plan and handoff](plan.md#current-handoff), [metadata audit](metadata_audit.md) and [AO inventory](ao_inventory.md). The educational workflow uses two independent ResNet18 classifiers and begins subtype development with Scenario A.
 
 ## Local environment
 
@@ -37,3 +37,8 @@ Alternatively, use `uv run --locked python` without activating the environment.
 - `tests/`: tests
 
 Secrets, data, artifacts and the virtual environment are excluded from Git. Git does not track empty directories. No dataset or training run is included in this setup.
+
+
+## Dataset credit
+
+[GRAZPEDWRI-DX v2](https://doi.org/10.6084/m9.figshare.14825193.v2) by Eszter Nagy, Michael Janisch, Franko Hrzic, Erich Sorantin and Sebastian Tschauner (2022), Figshare, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). RubberBone selects views and groups AO annotations for educational evaluation. See [provenance and reuse](metadata_audit.md#release-and-license).
