@@ -4,7 +4,7 @@ A local pediatric wrist X-ray classification study project. See the [project pla
 
 ## Dataset status
 
-Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v1) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. Patient partitioning and training have not started.
+Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v1) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. Milestone 2 is reviewing [five-label morphology feasibility](morphology_feasibility.md) before assigning patients. The candidate keeps visibility prediction, expands subtype coverage and leaves external YOLO outside the benchmark. No training has started.
 
 ## Local environment
 

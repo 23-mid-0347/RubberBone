@@ -6,6 +6,8 @@
 
 **Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
 
+**Milestone 2 investigation.** The [five-label feasibility report](morphology_feasibility.md) evaluates a candidate replacement for the v1 subtype task. Its 4,263 screened views have different roles and label IDs. All audit totals and decisions below remain v1 unless explicitly revised.
+
 ## Data contract v1
 
 **Milestone 1 complete.** The owner approved the following contract for a curated educational application. It fixes the reference labels and eligible cohorts before any patient allocation. Record and version future changes before reusing affected results.
@@ -299,6 +301,7 @@ Positions count all cells from one in [01_metadata_audit.ipynb](notebooks/01_met
 | 197–200 | Cells 83–86. Remaining metadata and cohort summaries using `meta`, `groups` and `spacing` |
 | 202–205 | Cells 87–90. Part 1 listing, cohort coverage, decoding and duplicate checks with `availability_summary`, `checks` and `duplicate_groups` |
 | 207–210 | Cells 91–94. All-archive checksums, coverage, decoded pixels and exact duplicates via `parts`, `all_stems`, `all_checks` and `by_hash` |
+| 212 | Private v1 export to `data/processed/partition_input_v1.csv`. Already created with exclusive write mode. Does not include raw AO. |
 
 ## Review boundaries
 

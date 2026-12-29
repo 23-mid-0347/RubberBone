@@ -43,8 +43,10 @@ Confidence applies to the code meaning only. High for direct table matches. The 
 
 ## Study cross-check
 
+**Source verification update.** The [five-label review](morphology_feasibility.md#ao-mapping-and-local-support) now verifies the full-image 18-token mapping and distinguishes it from the broader inventory below. Box assignments remain unverified.
+
 - [Five-class pilot, methods and Table 1](https://www.mdpi.com/2313-433X/12/7/307) reports 940 of 5,031 Part 1 images, grouped as no fracture, buckle, greenstick, Salter–Harris and other. Table 1 totals 200 greenstick images. Only 88 Part 1 images carry a strict shaft greenstick token, including combinations. The table note calls complete M/4.x absent. No M/4.x occurs here, but 1,682 Part 1 images carry distal complete M/3.1 tokens. Of 5,031 images, 1,538 have blank AO. Blank fields alone cannot account for 4,091 exclusions. The exact mapping, negative rule and exclusions could not be reproduced from the paper. Do not assume which codes the authors reassigned.
-- [Fracture Morphology Classification, sections 2.2–2.3 and Figure 3](https://arxiv.org/pdf/2512.14196) reports transverse, greenstick, torus, Salter II and avulsion. The preprint uses anatomical masks to associate global codes with boxes and expands paired codes. All five families have plausible counterparts here. Its transverse category cannot be assumed identical to all M/3.1 fractures. The exact 18-code crosswalk and box assignments were not independently verified. Their patch counts and our image counts have different units.
+- [Fracture Morphology Classification, sections 2.2–2.3 and Figure 3](https://arxiv.org/pdf/2512.14196) reports transverse, greenstick, torus, Salter II and avulsion. The preprint uses anatomical masks to associate global codes with boxes and expands paired codes. All five families have plausible counterparts here. Its transverse category cannot be assumed identical to all M/3.1 fractures. The code groups M/3.1 with shaft D/4.1 under Transverse. This implementation choice does not establish anatomical equivalence. Their patch counts and our image counts have different units.
 - The [original paper, p. 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC9122976/pdf/#page=6) repeats the same combination at 1,683 and 1,501. In this CSV the 1,501 row is standalone 23r-M/3.1.
 
 ## Token dictionary

@@ -8,7 +8,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 |---|---|---|
 | 0 | Local setup | Complete |
 | 1 | Establish the data contract | Complete · Data contract v1 approved |
-| 2 | Prevent leakage and create a reproducible benchmark | In progress · overlap and SH-II feasibility |
+| 2 | Prevent leakage and create a reproducible benchmark | In progress · five-label review complete, scope pending |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
 | 5 | Evaluate reliability and model errors | Not started |
@@ -24,18 +24,21 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 | Entry point | Use |
 |---|---|
+| [Five-label feasibility](morphology_feasibility.md) | Verified source mapping, cohort counts, detector provenance and proposed architecture changes |
 | [Metadata audit](metadata_audit.md) | Aggregate findings, cohort filters, historical alternatives, limitations and [notebook map](metadata_audit.md#notebook-map) |
 | [Remaining metadata guide](age_audit_guide.md) | Owner-run Cells 83–86 and interpretation |
 | [Image audit guide](image_audit_guide.md) | Cells 87–90 for Part 1 and 91–94 for all four archives |
 | [AO inventory](ao_inventory.md) | Raw strings, token dictionary, aggregate support, sources and study comparisons |
 | [Audit notebook](notebooks/01_metadata_audit.ipynb) | Owner’s local Jupyter workflow. Use the project kernel, with paths relative to the notebook directory |
-| [Patient partition](notebooks/02_patient_partition.ipynb) | Owner-created Milestone 2 notebook. Cells 1–3 (positions 2, 3, 5) build support from private `data/processed/partition_input_v1.csv` exported at audit position 212 |
+| [Patient partition](notebooks/02_patient_partition.ipynb) | Owner-created Milestone 2 notebook. Cells 1–3 (positions 2, 3, 5) build support from private `data/processed/partition_input_v1.csv` exported at audit position 212. Positions 7, 9, 11–12 compute overlap, SH-II support and feasibility |
 | [Working agreement](AGENTS.md) · [Setup](README.md) | Workflow, privacy and local environment. Python pin and dependencies in `.python-version`, `pyproject.toml` and `uv.lock` |
 | `data/raw/dataset.csv`, `data/raw/folder_structure/pascalvoc/`, `data/raw/images_part1.zip` through `images_part4.zip` | Immutable local inputs. Read images directly from the ZIP |
 | `data/processed/` and `artifacts/` | Private review files and generated outputs. Preserve local work before restarting or rerunning write cells |
 | `src/rubberbone/`, `backend/`, `frontend/`, `tests/` | Reserved for reusable code, application and checks |
 
 ## Approved architecture and decisions
+
+**Pending alternative.** [Five-label review](morphology_feasibility.md) proposes replacing only the subtype classifier and reworking its evaluation. External YOLO excluded from benchmark and protected practice. The decisions below remain v1.
 
 - **Input and routing.** Use pixels from one unseen curated view. No reference boxes, metadata, filenames or known fracture status enter prediction. Train two independent classifiers. Stage 1 returns “no visible fracture on this view”, abstains, or routes a confident positive to Stage 2. If Stage 2 withholds a subtype, preserve the positive visibility result.
 - **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. Use two independent torchvision ImageNet-pretrained ResNet18 instances. Keep frozen batch normalization statistics fixed. If validation warrants fine-tuning, start with `layer4` and the head, using a smaller learning rate for pretrained parameters. No weights fetched or model trained.
@@ -88,9 +91,11 @@ The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels ag
 - [x] Review audit variables and preliminary minority support arithmetic.
 - [x] Verify owner export and Cells 1–3, including 6,091 × 14 support table.
 - [x] Check overlap and SH-II feasibility independently using the private CSV.
-- [ ] Review owner’s saved Cells 4–6 for overlap, SH-II support and hypothetical practice budgets.
+- [x] Review owner’s saved Cells 4–6 for overlap, SH-II support and hypothetical practice budgets.
 
-- [ ] Discuss practice budget, one-view scoring and shared allocation targets before any assignment. No proportions have been approved.
+- [x] Inspect full-image code, reproduce AO counts and check external detector release and splitting.
+- [ ] Decide whether broader morphology prediction is required in v1 or a future version before locking the benchmark.
+- [ ] If v1 unchanged, obtain owner decision on proposed 30 practice patients, 60/15/10/15 targets and one-view scoring before assignment. No proportions have been approved.
 
 ## Later milestones
 
@@ -131,6 +136,18 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Support verified.** Reviewed owner export at audit position 212 (20,327 × 8). Read-only rerun of notebook 02 Cells 1–3 matched all five saved displays and assertions. No export rerun needed. Independent aggregate checks reproduced 815 primary/secondary and 82 multi-role patients. Both visibility labels occur in 509 primary and 156 secondary patients. Of 69 A SH-II patients, 46 have two SH-II views and 23 have one. Three also have buckle, none simple, 25 have primary negatives, 37 secondary, one unassigned, none deferred additions or unsupported. One A view per patient gives 66–69 SH-II overall before practice. For two hypothetical SH-II practice patients, 67 remaining give 43/10/7/7 or 40/10/7/10 at 65/15/10/10 or 60/15/10/15 by largest remainder (ties in column order). With zero practice the latter gives 42/10/7/10, replacing the earlier illustrative rounding of 41/10/7/11 for this method. No budget, scoring rule or proportions approved. Only plan.md edited by agent.
 
+- **Allocation discussion.** Read-only rerun of notebook 02 through position 12 matched saved assertions, SH-II displays, all 196 overlap entries (HTML matched despite plain-text wrapping) and 16 simulation rows. Proposed 30 distinct practice patients with one view each, 15 primary negative only and 9/4/2 single-class A positives, excluding secondary membership, mixed primary labels and other Stage 2 roles. Aggregate candidate counts 2,285/697/39/18. Freeze all views of practice patients outside benchmark. Proposed 60/15/10/15 on remaining eligible patients (3,503/876/584/876), with 222 ineligible tracked separately. Use Cell 6 largest remainder per remaining population as soft targets. A class targets 724/181/120/181, 86/22/14/22 and 40/10/7/10. Check scored counts separately after one seeded eligible view per patient per task, identical A views for direct and routed evaluation. No joint assignment tested, no decision, seed or files generated. Only plan.md updated by agent.
+
+- **Scope discussion only.** Owner considering open weights to prioritize LangChain while learning ML. [Morphology repository](https://github.com/multimodallearning/FractureMorphologyClassification) documents training and box dependencies. [ClearWrist](https://huggingface.co/datasets/Layered-Labs/clearwrist-pediatric-wrist-xray) repackages the same patients. [Binary detector](https://huggingface.co/LunarWerx/rAidiology-fracture-detector) search listing mentions GRAZ training, full card inaccessible. No verified compatible three-class weights or reuse rights. Proposed limiting ML work to approved transfer learning and using reference-led subtype teaching if validation is weak. No decision, downloads, experiments or benchmark changes. Only plan.md edited.
+
+- **Broader scope research.** Owner wants coverage beyond three subtypes. Verified [Table 1 and methods](https://arxiv.org/pdf/2512.14196) full-image five-label ResNet18 macro F1 0.6771 (corrects erroneous 0.3357 in chat), reference crops 0.7630, predicted crops at best 0.2786. [Authors' code](https://github.com/multimodallearning/FractureMorphologyClassification) gives training instructions, no verified morphology checkpoint. [YOLOv10 repository](https://github.com/ammarlodhi255/YOLOv10-Fracture-Detection) advertises weights, [paper](https://arxiv.org/pdf/2407.15689) has one fracture category among nine objects. Figshare file, reuse rights and split compatibility unverified. Reviewed AO inventory group counts. Proposed adapting the full-image multilabel baseline subject to mapping and support review. Only plan.md changed. No new contract approved, downloads or experiments. Existing v1 checks remain valid for v1 only.
+
+- **Deployment reference.** [Wrist AI](https://xrayhead.com/wrist/) describes local educational object detection on GRAZPEDWRI-DX. No verified subtype outputs, patient-disjoint split, reusable weights or license. Page reviewed only. No model run or plan change.
+
+- **Hybrid feasibility discussion.** [Detector authors](https://github.com/ammarlodhi255/YOLOv10-Fracture-Detection) report random 75/20/5 image counts, no verified patient exclusion for the linked weights. Proposed separate optional localization and full-image multilabel ResNet18. Keep unverified detector outside benchmark, routing and protected practice. Five-family mapping and patient support review still pending. Figshare checkpoint and training scripts not independently verified. Only plan.md updated, no approvals or execution.
+
+- **Hybrid feasibility completed.** [Report](morphology_feasibility.md) supersedes earlier uncertainty about the mapping and weight listing. Verified six upstream source files, reconstructed all 18 codes and joined local metadata read-only. Proposed screen 4,263 views / 2,237 patients, greenstick 51, SH-II 144. Detector split is image-based. Seven files listed, licensing and patient provenance need resolution. Updated README.md, metadata_audit.md, ao_inventory.md, plan.md and added the report. No notebook, data, seed, model or contract change. Repeat roles, support and allocation planning if scope changes.
+
 ## Current handoff
 
-**Review owner’s saved Cells 4–6 in [02_patient_partition.ipynb](notebooks/02_patient_partition.ipynb).** Reuse Cells 1–3 (`patient_flags`, `patient_support`, `df`) from the private CSV. Compare `overlap`, SH-II support and `feasibility` with the log. Discuss practice budget, score-independent view selection and patient targets before any assignments. No split files, weights or training.
+**Review [proposed five-label screen](morphology_feasibility.md#ao-mapping-and-local-support) with owner before adopting v2.** Decide combined complete/transverse label, strict conflict screen and exploratory greenstick status. Keep external YOLO out of protected evaluation. If approved, next owner notebook work would use `primary` and full AO study-side metadata from [01_metadata_audit.ipynb](notebooks/01_metadata_audit.ipynb) to verify revised roles before replacing any v1 assumptions in notebook 02. Stop at scope decision. No patient assignment, downloads or training.
