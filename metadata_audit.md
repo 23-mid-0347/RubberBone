@@ -2,7 +2,7 @@
 
 [Project plan](plan.md) · [AO inventory](ao_inventory.md) · [Audit notebook](notebooks/01_metadata_audit.ipynb)
 
-**Scope.** Saved notebook evidence through Cell 90 and independent local verification of proposed Cells 91–94. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
+**Scope.** Saved notebook evidence through Cell 94 and an independent local archive scan. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
 
 **Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
 
@@ -244,7 +244,7 @@ Local SHA-256 fingerprints for reproducibility
 
 The owner supplied Parts 2–4. The [combined checks](image_audit_guide.md#all-four-archives) ran locally outside Jupyter. All four release MD5 values matched. Parts 1–4 contain 5,031, 5,143, 4,842 and 5,311 PNGs respectively. The 20,327 distinct stems exactly matched the CSV and XML across 6,091 patients. This covers all 10,292 primary views, all 2,564 Scenario A views including 115 SH-II views from 69 patients, and all 139 unsupported candidates.
 
-All 20,327 decoded as Pillow `I;16`. Zero processing failures, constant images or invalid fracture box bounds. Across all four parts there were zero repeated hashes of mode, size and decoded pixels. This check does not detect altered near-duplicates or validate clinical attribution. Repeat if inputs change. Owner notebook reproduction is pending.
+All 20,327 decoded as Pillow `I;16`. Zero processing failures, constant images or invalid fracture box bounds. Across all four parts there were zero repeated hashes of mode, size and decoded pixels. This check does not detect altered near-duplicates or validate clinical attribution. Repeat if inputs change. Saved Cells 91–94 matched the independent scan.
 
 ## Part 1 image availability
 
@@ -286,6 +286,11 @@ Positions count all cells from one in [01_metadata_audit.ipynb](notebooks/01_met
 | 193–195 | Cells 80–82. `baseline_labels`, `experimental_labels`, `role_labels`, `patient_role_matrix`, `role_overlap` |
 | 197–200 | Cells 83–86. Remaining metadata and cohort summaries using `meta`, `groups` and `spacing` |
 | 202–205 | Cells 87–90. Part 1 listing, cohort coverage, decoding and duplicate checks with `availability_summary`, `checks` and `duplicate_groups` |
+| 207–210 | Cells 91–94. All-archive checksums, coverage, decoded pixels and exact duplicates via `parts`, `all_stems`, `all_checks` and `by_hash` |
+
+## Review boundaries
+
+Automated geometry checks covered all 20,327 images. Earlier previews were small Part 1 convenience samples. No independent qualified clinical adjudication is documented for this project. Reference labels describe dataset annotations. Valid rectangles and matching AO strings cannot establish clinical correctness or visibility of the coded injury in a particular projection.
 
 ## Prior research context
 

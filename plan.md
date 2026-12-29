@@ -7,7 +7,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress · Full archive checks passed locally, notebook confirmation pending |
+| 1 | Establish the data contract | In progress · Cells 91–94 verified, final contract approval pending |
 | 2 | Prevent leakage and create a reproducible benchmark | Not started |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
@@ -26,7 +26,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 |---|---|
 | [Metadata audit](metadata_audit.md) | Aggregate findings, cohort filters, historical alternatives, limitations and [notebook map](metadata_audit.md#notebook-map) |
 | [Remaining metadata guide](age_audit_guide.md) | Owner-run Cells 83–86 and interpretation |
-| [Image audit guide](image_audit_guide.md) | Cells 87–90 for Part 1 and proposed 91–94 for all four archives |
+| [Image audit guide](image_audit_guide.md) | Cells 87–90 for Part 1 and 91–94 for all four archives |
 | [AO inventory](ao_inventory.md) | Raw strings, token dictionary, aggregate support, sources and study comparisons |
 | [Audit notebook](notebooks/01_metadata_audit.ipynb) | Owner’s local Jupyter workflow. Use the project kernel, with paths relative to the notebook directory |
 | [Working agreement](AGENTS.md) · [Setup](README.md) | Workflow, privacy and local environment. Python pin and dependencies in `.python-version`, `pyproject.toml` and `uv.lock` |
@@ -49,7 +49,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 ## Current progress
 
-**Milestone 1 is in progress.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 205. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
+**Milestone 1 is in progress.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
 
 | Working population | Views | Patients | Status |
 |---|---:|---:|---|
@@ -77,9 +77,9 @@ The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels ag
 - [x] Verify Part 1 availability, decoding, box bounds and exact pixel duplicates locally.
 - [x] Verify saved Part 1 results through Cell 90.
 - [x] Verify combined coverage, release checksums, decoding, fracture bounds and exact duplicates locally.
-- [ ] Check owner’s saved Cells 91–94 against the combined audit.
+- [x] Check owner’s saved Cells 91–94 against the combined audit.
 - [x] Document [release, available checksums, license and display terms](metadata_audit.md#release-and-license). Original annotation ZIP unavailable for checksum verification.
-- [ ] Document visual review coverage, reviewer qualifications and unresolved attribution limits. Geometry alone cannot validate a subtype.
+- [x] Document [review boundaries](metadata_audit.md#review-boundaries). No independent qualified clinical adjudication documented.
 - [ ] Finalize label dictionaries, target population, reviewer limitations and realistic precision goals before milestone 2.
 
 ## Later milestones
@@ -111,6 +111,8 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Full archive verification.** Owner supplied Parts 2–4. Ran proposed Cells 91–94 locally. Four MD5 matches, 20,327 unique images decoded, no failures, flat images, invalid box bounds or exact duplicates. Near-duplicates untested. Updated plan.md, metadata_audit.md and image_audit_guide.md. No notebook or raw data edits by agent. Repeat only if inputs change or for notebook reproduction.
 
+- **Saved full audit verified.** Reviewed positions 207–210 against the prior independent scan. All four saved outputs agree, including zero exact duplicates. Updated plan.md and metadata_audit.md only. No rerun needed unless inputs change. Final decisions below are recommendations awaiting approval.
+
 ## Current handoff
 
-**Reproduce and check [Cells 91–94](image_audit_guide.md#all-four-archives)** after position 205 in [the notebook](notebooks/01_metadata_audit.ipynb). Use pd, audit, annotation_dir and all four ZIPs. Compare with [full image coverage](metadata_audit.md#full-image-coverage). Stop for final Milestone 1 decisions about age scope, reviewer limitations and precision. No partitioning or training.
+**Confirm the three remaining Milestone 1 decisions** against [the audit](metadata_audit.md#full-image-coverage) and [review boundaries](metadata_audit.md#review-boundaries). Proposed scope retains the recorded 0.2–19.0 range, uses the approved working visibility and A-first AO mapping with explicit clinical limitations, and reports patient-level counts and 95% intervals with sparse groups exploratory. On owner approval record the contract and close Milestone 1 only. No split or training.
