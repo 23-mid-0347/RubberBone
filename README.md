@@ -2,6 +2,10 @@
 
 A local pediatric wrist X-ray classification study project. See the [project plan and handoff](plan.md#current-handoff), [metadata audit](metadata_audit.md) and [AO inventory](ao_inventory.md). The educational workflow uses two independent ResNet18 classifiers and begins subtype development with Scenario A.
 
+## Dataset status
+
+Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v1) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. Patient partitioning and training have not started.
+
 ## Local environment
 
 Verified on Apple M5, 16 GB RAM, macOS 26.7.2 (arm64):

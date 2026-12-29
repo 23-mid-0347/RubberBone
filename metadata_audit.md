@@ -2,9 +2,21 @@
 
 [Project plan](plan.md) · [AO inventory](ao_inventory.md) · [Audit notebook](notebooks/01_metadata_audit.ipynb)
 
-**Scope.** Saved notebook evidence through Cell 94 and an independent local archive scan. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. Provisional analyses and proposed policies remain open.
+**Scope.** Saved notebook evidence through Cell 94 and an independent local archive scan. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. The approved contract below supersedes historical alternatives.
 
 **Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
+
+## Data contract v1
+
+**Milestone 1 complete.** The owner approved the following contract for a curated educational application. It fixes the reference labels and eligible cohorts before any patient allocation. Record and version future changes before reusing affected results.
+
+- **Age scope.** Retain the full recorded range of 0.2–19.0 years, including 73 views from age 18 onward. Age and recorded gender are audit fields only.
+- **References.** Use dataset annotations for visibility and image-level AO groups. No independent qualified clinical adjudication is documented. The [review boundaries](#review-boundaries) apply even when geometry checks pass. The project makes no diagnostic claim.
+- **Stage 1.** The [visibility rules](#stage-1-visibility) give 0 for no visible fracture annotation and 1 for a visible fracture annotation. Primary has 5,825 negatives and 4,467 positives from 4,697 patients. Keep 9,368 secondary views separate for secondary evaluation.
+- **Stage 2.** Use [Scenario A after conflict handling](#approved-conflict-handling), 2,564 views from 1,419 patients. IDs 0, 1 and 2 map respectively to `23r-M/2.1`, `23r-M/3.1` and `23r-E/2.1`. Defer E’s 741 additions unless validation warrants reconsideration before locked testing. Keep 139 unsupported candidates separate from 1,023 unassigned views.
+- **Performance expectations.** Follow the [approved evaluation policy](#approved-evaluation-policy). Compare against simple baselines on validation, check meaningful recognition of every class, investigate overfitting and report withholding. Report raw counts, patient-level estimates and 95% uncertainty intervals where estimable. Sparse groups remain exploratory. There is no fixed accuracy guarantee. Verify saved-model reload, preprocessing parity, CPU latency and memory before serving.
+
+Partition proportions, practice size, preprocessing details and confidence thresholds remain undecided. All counts below precede partitioning.
 
 ## Data and annotation checks
 
@@ -12,13 +24,13 @@ The owner reported using [GRAZPEDWRI-DX v2](https://figshare.com/articles/datase
 
 - **Linkage.** 20,327 rows, 6,091 distinct patients, no blank patient or image keys and no duplicate image keys. All 20,327 Pascal VOC files under `data/raw/folder_structure/pascalvoc/` matched one-to-one by filename stem. Trim object names and count `fracture` objects with bounding rectangles. No unmatched rows or missing fracture rectangles. The alternative annotation formats were outside this check.
 - **Geometry.** 18,090 fracture rectangles. Views with 0, 1, 2, 3 and 4 boxes numbered 6,777, 9,212, 4,137, 200 and 1. XML supplies locations without a bone-to-code assignment. All four image archives are now local. Historical Part 1 figures refer only to the 5,031 PNGs in the first ZIP.
-- **View fields.** Projection 1 frontal 10,086, 2 lateral 10,148, 3 oblique 93. Left 11,135 and right 9,192. Ages parsed numerically over 0.2–19.0 years. Plausibility and remaining metadata checks are open.
+- **View fields.** Projection 1 frontal 10,086, 2 lateral 10,148, 3 oblique 93. Left 11,135 and right 9,192. Ages parsed numerically over 0.2–19.0 years. No age filter is applied.
 - **Tags.** Assigned / blank counts were initial examination 10,861 / 9,466, cast 5,776 / 14,551, metal 708 / 19,619, diagnostic uncertainty 537 / 19,790 and visible fracture 13,550 / 6,777. An assigned value is `1`. Blanks mean unassigned in this analysis. They cannot certify absence or establish follow-up timing.
 - **AO.** 14,158 coded views include 8,686 single-token and 5,472 multi-token views. The [exact inventory](ao_inventory.md#exact-raw-values) preserves 107 nonblank raw strings and blank. Split on comma or semicolon and trim tokens without repairing punctuation. An early semicolon-only pass missed three views from one patient. Affected analyses were rerun. Of 50 tokens, 19 unresolved spellings involve 213 views and 71 patients. See the [token dictionary](ao_inventory.md#token-dictionary) and [coding references](ao_inventory.md#reference-and-interpretation).
 
 ### Age and recorded gender
 
-Saved [Cells 83–86](age_audit_guide.md) matched the local CSV/XML rerun. All 20,327 ages parsed. The median across views is 11.2 years. There are 73 views at age 18 or above, including 35 in Stage 1 primary and two in A. Review the intended age scope before changing eligibility. All 10,842 study-side groups have a consistent age. Across studies 1,378 patients have multiple ages. The recorded gender field is stable within all 6,091 patients. Preserve F, M and the rare O value without inferring its meaning. Avoid reporting outcomes for tiny subgroups.
+Saved [Cells 83–86](age_audit_guide.md) matched the local CSV/XML rerun. All 20,327 ages parsed. The median across views is 11.2 years. There are 73 views at age 18 or above, including 35 in Stage 1 primary and two in A. All remain eligible under the age policy. All 10,842 study-side groups have a consistent age. Across studies 1,378 patients have multiple ages. The recorded gender field is stable within all 6,091 patients. Preserve F, M and the rare O value without inferring its meaning. Avoid reporting outcomes for tiny subgroups.
 
 Stage 1 primary median ages per view are 12.2 for negatives and 10.0 for positives. A medians in ID order are 10.45, 9.5 and 11.0. These are distribution checks. Repeated views give some patients more weight.
 
@@ -120,7 +132,7 @@ No views overlap. The 815 shared patients rule out treating secondary as an inde
 
 Start from the 4,467 Stage 1 primary positives from 2,334 patients. Restrict to 4,433 frontal or lateral views, still 2,334 patients. These include 46 blank, 834 multiple and 3,553 single AO strings. One fracture box leaves 3,298 views / 2,007 patients, including 2,935 / 1,707 with one nonblank code.
 
-**Approved working dictionary.** The notebook maps 0 to `23r-M/2.1` (buckle), 1 to `23r-M/3.1` (simple complete metaphyseal) and 2 to `23r-E/2.1` (Salter–Harris II). The radius prefix matters. A single bare forearm code can describe both bones. Do not derive a separate distal greenstick class. Use the [AO reference](ao_inventory.md#reference-and-interpretation) for interpretation limits. Counts below are image-level AO groups before conflict handling, given as views / patients.
+**Approved dictionary.** The notebook maps 0 to `23r-M/2.1` (buckle), 1 to `23r-M/3.1` (simple complete metaphyseal) and 2 to `23r-E/2.1` (Salter–Harris II). The radius prefix matters. A single bare forearm code can describe both bones. Do not derive a separate distal greenstick class. Use the [AO reference](ao_inventory.md#reference-and-interpretation) for interpretation limits. Counts below are image-level AO groups before conflict handling, given as views / patients.
 
 | Scenario | Eligibility within standard projections | Total | ID 0 | ID 1 | ID 2 |
 |---|---|---:|---:|---:|---:|
@@ -130,7 +142,7 @@ Start from the 4,467 Stage 1 primary positives from 2,334 patients. Restrict to 
 | D | Exactly one target occurrence, other tokens allowed, any positive box count | 3,341 / 1,789 | 2,343 / 1,302 | 746 / 376 | 252 / 138 |
 | E | A plus screened multi-code views, any positive box count for additions | 3,307 / 1,775 | 2,319 / 1,293 | 736 / 371 | 252 / 138 |
 
-**Historical comparison.** The owner now starts with A alone. E is deferred unless validation warrants reconsideration before locked testing. A limits annotation ambiguity but has sparse minority classes. B adds only 11 standalone views. C adds 304 multi-code views, 280 lateral, and a single box cannot identify the target bone. D maximizes support but admits unresolved combinations. Of the standard projections, 1,089 had zero target occurrences, 3,341 had one and three had two. Multiple targets remain outside the single-label proposal.
+**Historical comparison.** The owner now starts with A alone. E is deferred unless validation warrants reconsideration before locked testing. A limits annotation ambiguity but has sparse minority classes. B adds only 11 standalone views. C adds 304 multi-code views, 280 lateral, and a single box cannot identify the target bone. D maximizes support but admits unresolved combinations. Of the standard projections, 1,089 had zero target occurrences, 3,341 had one and three had two. Multiple targets remain outside the single-label contract.
 
 **How E was constructed.** The 764 multi-code additions in D over B span 385 patients, 26 trimmed strings and 23 sorted combinations. Exactly 746 passed the requirement that every extra token start with `23u-`. Exclude 18 failing that rule and five further views with unresolved tokens. The screen checked `23u-E/1`, `23u-M/2.` and `72B.(b)` in this pool. Retain 741 views from 374 patients, including 356 patients new to A. E covers 74.03% of primary positive views versus A's 57.44% before conflict handling. These percentages measure eligibility.
 
@@ -162,7 +174,7 @@ There were 301 views with fewer boxes than tokens, 438 with equal counts and two
 
 ## Exclusion accounting
 
-The 1,162 views outside provisional E belong to 622 patients. Of these patients, 559 have no E views and 63 also contribute E views. For A the analogous figures are 1,903 outside views, 915 outside-only patients and 69 shared. Apply the first matching reason below. A reason for exclusion does not establish an unsupported diagnosis.
+The 1,162 views outside deferred E belong to 622 patients. Of these patients, 559 have no E views and 63 also contribute E views. For A the analogous figures are 1,903 outside views, 915 outside-only patients and 69 shared. Apply the first matching reason below. A reason for exclusion does not establish an unsupported diagnosis.
 
 | Priority condition | Views | Patients |
 |---|---:|---:|
@@ -218,7 +230,7 @@ Among 2,334 patients, 2,252 appear in one role, 80 in two and two in three. The 
 
 Start with A. Use validation F1 for Stage 1 with sensitivity and specificity, and macro F1 before withholding for Stage 2. If E is revisited, compare on the same held-out A cases. Keep additional views separate. Assess sigmoid and maximum softmax confidence, optionally fit temperature scaling and choose thresholds on calibration data. Evaluate Stage 2 directly on reference-eligible views, then evaluate predicted routing from the same input pixels. For each candidate class count correct final labels and any issued labels over all eligible true cases, including upstream misses and abstentions. Report coverage, error among answers, the coverage gap across classes and uncertainty intervals. With zero answers, conditional error is undefined.
 
-For the exploratory unsupported group, report two rates over the same held-out candidates. Count any supported label issued by Stage 2 when called directly, then count any supported label issued through the full pipeline. Also report issuance among those routed, with raw counts and uncertainty. Report Stage 1 misses and both stages’ abstentions separately. Also measure false-positive referrals from Stage 1 negatives. Restrict advice if rejection is unreliable. An 80% coverage target is exploratory. Even 100 independent test patients per class give roughly ±8 percentage points near 80% under a simple binomial approximation. Baseline ID 2 has only 69 patients before splitting. Precision goals and reviewer limitations remain open.
+For the exploratory unsupported group, report two rates over the same held-out candidates. Count any supported label issued by Stage 2 when called directly, then count any supported label issued through the full pipeline. Also report issuance among those routed, with raw counts and uncertainty. Report Stage 1 misses and both stages’ abstentions separately. Also measure false-positive referrals from Stage 1 negatives. Restrict advice if rejection is unreliable. An 80% coverage target is exploratory. Even 100 independent test patients per class give roughly ±8 percentage points near 80% under a simple binomial approximation. Baseline ID 2 has only 69 patients before splitting. Report sparse estimates as exploratory under the approved uncertainty policy.
 
 ## Release and license
 
@@ -263,7 +275,7 @@ The local [image audit](image_audit_guide.md) uses the original Part 1 ZIP listi
 | A ID 2 | 115 | 23 | 15 |
 | Unsupported candidates | 139 | 44 | 23 |
 
-A patient counts as local with at least one matching view. Recheck all intended archives together before partitioning, including across-archive duplicates. Availability alone does not change eligibility.
+A patient counts as local with at least one matching view. The combined scan above supersedes this partial coverage snapshot. Availability alone does not change eligibility.
 
 **Verified locally.** The first pass assumed XML size fields were populated and yielded no usable checks. The corrected scan used actual PNG dimensions. All 5,031 entries decoded as single-channel 16-bit images (Pillow `I;16`). Zero read failures, constant images, out-of-bounds or nonpositive fracture rectangles, or repeated decoded-pixel hashes. Bounds do not verify anatomical alignment. The hash covers mode, dimensions and pixel bytes, so altered near-duplicates are outside this result. Preserve 16-bit information during future preprocessing checks.
 

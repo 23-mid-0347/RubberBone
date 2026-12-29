@@ -7,8 +7,8 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | Milestone | Work | Status |
 |---|---|---|
 | 0 | Local setup | Complete |
-| 1 | Establish the data contract | In progress · Cells 91–94 verified, final contract approval pending |
-| 2 | Prevent leakage and create a reproducible benchmark | Not started |
+| 1 | Establish the data contract | Complete · Data contract v1 approved |
+| 2 | Prevent leakage and create a reproducible benchmark | In progress · overlap and SH-II feasibility |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
 | 4 | Save, reload and recover | Not started |
 | 5 | Evaluate reliability and model errors | Not started |
@@ -29,6 +29,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | [Image audit guide](image_audit_guide.md) | Cells 87–90 for Part 1 and 91–94 for all four archives |
 | [AO inventory](ao_inventory.md) | Raw strings, token dictionary, aggregate support, sources and study comparisons |
 | [Audit notebook](notebooks/01_metadata_audit.ipynb) | Owner’s local Jupyter workflow. Use the project kernel, with paths relative to the notebook directory |
+| [Patient partition](notebooks/02_patient_partition.ipynb) | Owner-created Milestone 2 notebook. Cells 1–3 (positions 2, 3, 5) build support from private `data/processed/partition_input_v1.csv` exported at audit position 212 |
 | [Working agreement](AGENTS.md) · [Setup](README.md) | Workflow, privacy and local environment. Python pin and dependencies in `.python-version`, `pyproject.toml` and `uv.lock` |
 | `data/raw/dataset.csv`, `data/raw/folder_structure/pascalvoc/`, `data/raw/images_part1.zip` through `images_part4.zip` | Immutable local inputs. Read images directly from the ZIP |
 | `data/processed/` and `artifacts/` | Private review files and generated outputs. Preserve local work before restarting or rerunning write cells |
@@ -38,8 +39,8 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 - **Input and routing.** Use pixels from one unseen curated view. No reference boxes, metadata, filenames or known fracture status enter prediction. Train two independent classifiers. Stage 1 returns “no visible fracture on this view”, abstains, or routes a confident positive to Stage 2. If Stage 2 withholds a subtype, preserve the positive visibility result.
 - **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. Use two independent torchvision ImageNet-pretrained ResNet18 instances. Keep frozen batch normalization statistics fixed. If validation warrants fine-tuning, start with `layer4` and the head, using a smaller learning rate for pretrained parameters. No weights fetched or model trained.
-- **Stage 1.** Use per-view fracture annotation. Exclude 537 explicit uncertainty views and retain 130 AO-only group views for review. Include 598 unboxed companions among 6,213 negatives. The owner selected initial-tagged views without cast or metal tags as primary (10,292 views / 4,697 patients). Reserve the other 9,368 eligible views for secondary assessment. [Evidence and rationale](metadata_audit.md#stage-1-visibility)
-- **Stage 2 demo.** Start with A and three working single-label radius IDs. Reconsider E only if validation suggests a need, particularly for minority classes. A requires a frontal or lateral primary positive with one box and one standalone proposed radius code. E adds 741 screened multi-code views. A paired A/E experiment is optional. The working IDs are 0 for `23r-M/2.1`, 1 for `23r-M/3.1` and 2 for `23r-E/2.1`. Working eligibility and evaluation are approved. Final label freeze awaits data-contract checks. [Scenarios and tradeoffs](metadata_audit.md#stage-2-scenario-comparison)
+- **Stage 1.** Use per-view fracture annotation (0 = no visible fracture annotation, 1 = visible fracture annotation). Exclude 537 explicit uncertainty views and retain 130 AO-only group views for review. Include 598 unboxed companions among 6,213 negatives. The owner selected initial-tagged views without cast or metal tags as primary (10,292 views / 4,697 patients). Reserve the other 9,368 eligible views for secondary assessment. [Evidence and rationale](metadata_audit.md#stage-1-visibility)
+- **Stage 2 demo.** Start with A and three single-label radius IDs. Reconsider E only if validation suggests a need, particularly for minority classes. A requires a frontal or lateral primary positive with one box and one standalone supported radius code. E adds 741 screened multi-code views. A paired A/E experiment is optional. The approved IDs are 0 for `23r-M/2.1`, 1 for `23r-M/3.1` and 2 for `23r-E/2.1`. The v1 label mapping and eligibility rules are frozen. [Scenarios and tradeoffs](metadata_audit.md#stage-2-scenario-comparison)
 
 ### Simplified eligibility and evaluation
 
@@ -49,7 +50,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 ## Current progress
 
-**Milestone 1 is in progress.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
+**Milestone 1 is complete. Milestone 2 has started with feasibility planning.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
 
 | Working population | Views | Patients | Status |
 |---|---:|---:|---|
@@ -61,26 +62,35 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 **A-first selection.** Use `stage2_populations["A"]` within the appropriate future patient partition. The audit table `stage2_roles` assigns subtype IDs to all 3,305 E views. Filtering only on a nonmissing ID would include the 741 deferred additions. Preserve their role separately.
 
-The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels agree. Of the primary positive patients, 82 span multiple evaluation roles. Stage 1 primary and secondary populations also share 815 patients. A future common patient partition must cover both stages and all roles. No patient split or class freeze exists.
+The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels agree. Of the primary positive patients, 82 span multiple evaluation roles. Stage 1 primary and secondary populations also share 815 patients. A future common patient partition must cover both stages and all roles. No patient allocation, split seed, model weights or trained checkpoints exist.
 
 ## Milestone 1 checklist
 
 - [x] Verify core metadata, AO inventory, XML linkage, visibility, companion groups and Stage 1 selections.
 - [x] Compare A–E, investigate conflicts and projection effects, verify annotation geometry and account for every primary positive.
-- [x] Reproduce the proposed dictionary, roles, per-view ID consistency and patient overlap through Cell 82.
+- [x] Reproduce the approved dictionary, roles, per-view ID consistency and patient overlap through Cell 82.
 - [x] Review prior model targets, inference inputs and checkpoint suitability for a practical transfer-learning demo.
 - [x] Choose ImageNet ResNet18 for both stages and A first with E deferred.
-- [x] Accept the three working AO code groups and review the simplified evaluation design.
+- [x] Accept the three AO code groups and review the simplified evaluation design.
 - [x] Approve simplified eligibility, conflict handling, A-first scoring, withholding and exploratory rejection policy.
 - [x] Test one compact section for age, recorded gender, study keys, timing, spacing, manufacturer, osteopenia and subgroup counts locally.
-- [x] Verify Cells 83–86 and document age and timing flags. No age exclusions applied. Confirm age scope at contract review.
+- [x] Verify Cells 83–86 and document age and timing flags. Keep the full recorded age range.
 - [x] Verify Part 1 availability, decoding, box bounds and exact pixel duplicates locally.
 - [x] Verify saved Part 1 results through Cell 90.
 - [x] Verify combined coverage, release checksums, decoding, fracture bounds and exact duplicates locally.
 - [x] Check owner’s saved Cells 91–94 against the combined audit.
 - [x] Document [release, available checksums, license and display terms](metadata_audit.md#release-and-license). Original annotation ZIP unavailable for checksum verification.
 - [x] Document [review boundaries](metadata_audit.md#review-boundaries). No independent qualified clinical adjudication documented.
-- [ ] Finalize label dictionaries, target population, reviewer limitations and realistic precision goals before milestone 2.
+- [x] Freeze [data contract v1](metadata_audit.md#data-contract-v1) with owner approval of the age scope, dataset references and performance expectations.
+
+## Milestone 2 checklist
+
+- [x] Review audit variables and preliminary minority support arithmetic.
+- [x] Verify owner export and Cells 1–3, including 6,091 × 14 support table.
+- [x] Check overlap and SH-II feasibility independently using the private CSV.
+- [ ] Review owner’s saved Cells 4–6 for overlap, SH-II support and hypothetical practice budgets.
+
+- [ ] Discuss practice budget, one-view scoring and shared allocation targets before any assignment. No proportions have been approved.
 
 ## Later milestones
 
@@ -101,18 +111,26 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Simplified policy review.** Confirmed the owner’s working IDs and conditional fine-tuning sequence against the handoff. Reviewed the audit and AO inventory. Flagged the distinction between assigned labels and A membership. At that review the policy was still pending. Only plan.md changed. No experiments to repeat.
 
-- **Owner approval and age precheck.** Simplified policies approved. Updated plan.md, metadata_audit.md and README.md and added age_audit_guide.md. Local CSV/XML reconstruction through Cell 82 and aggregate age checks found 73 views aged 18+ and a rare recorded gender code. No new exclusion. Owner notebook reproduction pending. No training or experiments to repeat.
+- **Owner approval and age precheck.** Simplified policies approved. Updated plan.md, metadata_audit.md and README.md and added age_audit_guide.md. Local CSV/XML reconstruction through Cell 82 and aggregate age checks found 73 views aged 18+ and a rare recorded gender code. No new exclusion. Later reproduced in Cells 83–86. No training or experiments to repeat.
 
 - **Compact audit approved.** Owner wants to finish the audit in this chat before moving on. Replaced the earlier age-only exercise in age_audit_guide.md. Tested all four proposed cells against local CSV/XML notebook dependencies, recorded aggregate results in metadata_audit.md. No new exclusions. Only documentation changed. Image and provenance checks remain separate.
 
-- **Part 1 audit.** Saved Cells 83–86 matched all rerun outputs. Tested image_audit_guide.md locally, documented aggregate results in metadata_audit.md. After replacing an invalid XML size assumption with PNG dimensions, 5,031 decoded, zero flat images, invalid fracture rectangles or exact pixel duplicates. Other archives and near-duplicates remain unchecked. Only documentation changed by agent. No experiments to repeat.
+- **Part 1 audit.** Saved Cells 83–86 matched all rerun outputs. Tested image_audit_guide.md locally, documented aggregate results in metadata_audit.md. After replacing an invalid XML size assumption with PNG dimensions, 5,031 decoded, zero flat images, invalid fracture rectangles or exact pixel duplicates. Other archives were checked subsequently. Near-duplicates remain untested. Only documentation changed by agent. No experiments to repeat.
 
 - **Archive and license review.** Saved Cells 87–90 matched a read-only rerun. CSV and Part 1 match Figshare v2. DataCite records CC BY 4.0. Updated README.md, metadata_audit.md, image_audit_guide.md and plan.md. New scan tested on Part 1 only. Recommend all four ZIPs because just 15 of 69 A SH-II patients are available. No dataset files downloaded or eligibility changes. Repeat scan on combined archives.
 
 - **Full archive verification.** Owner supplied Parts 2–4. Ran proposed Cells 91–94 locally. Four MD5 matches, 20,327 unique images decoded, no failures, flat images, invalid box bounds or exact duplicates. Near-duplicates untested. Updated plan.md, metadata_audit.md and image_audit_guide.md. No notebook or raw data edits by agent. Repeat only if inputs change or for notebook reproduction.
 
-- **Saved full audit verified.** Reviewed positions 207–210 against the prior independent scan. All four saved outputs agree, including zero exact duplicates. Updated plan.md and metadata_audit.md only. No rerun needed unless inputs change. Final decisions below are recommendations awaiting approval.
+- **Saved full audit verified.** Reviewed positions 207–210 against the prior independent scan. All four saved outputs agree, including zero exact duplicates. Updated plan.md and metadata_audit.md only. No rerun needed unless inputs change. The three closure decisions were then submitted for approval.
+
+- **Milestone 1 closed by owner approval.** Retain recorded ages 0.2–19.0 including 73 views aged 18+. Adopt dataset-derived visibility and AO references for education with no independent clinical adjudication. Use baseline comparisons, class-wise recognition, patient counts and 95% intervals where estimable, with sparse results exploratory and no arbitrary accuracy target. Require reproducible reload and consistent inference. Updated plan.md, metadata_audit.md and README.md. Checked local links, cohort totals and saved notebook entry points. No changes to audited populations or experiments to repeat.
+
+- **Milestone 2 authorized.** Reviewed contract, saved notebook source (49, 55–61, 179–195) and aggregate audit. Of 6,091 patients, 222 have no eligible views. Preserve all memberships including 13 multi-class A patients. Tentative 65/15/10/10 gives roughly 45/10/7/7 SH-II patients before practice, with potentially fewer after one-view selection. Proposed a private support table in the audit kernel and a separate benchmark notebook after review. Only plan.md updated. Checked local paths and Git ignore for proposed private CSV. No new cells executed, export, assignment or seed. Practice budget and proportions open. Near-duplicates untested. No image rerun needed for unchanged inputs.
+
+- **Notebook workflow revised.** Owner created the new notebook now. Verified its empty code cell and Git ignore for the proposed local input. A one-time view-level CSV replaces the earlier patient-only export proposal so counts can be built in notebook 02. Only plan.md edited by agent. No export or cell execution verified. Regenerate if contract or sources change.
+
+- **Support verified.** Reviewed owner export at audit position 212 (20,327 × 8). Read-only rerun of notebook 02 Cells 1–3 matched all five saved displays and assertions. No export rerun needed. Independent aggregate checks reproduced 815 primary/secondary and 82 multi-role patients. Both visibility labels occur in 509 primary and 156 secondary patients. Of 69 A SH-II patients, 46 have two SH-II views and 23 have one. Three also have buckle, none simple, 25 have primary negatives, 37 secondary, one unassigned, none deferred additions or unsupported. One A view per patient gives 66–69 SH-II overall before practice. For two hypothetical SH-II practice patients, 67 remaining give 43/10/7/7 or 40/10/7/10 at 65/15/10/10 or 60/15/10/15 by largest remainder (ties in column order). With zero practice the latter gives 42/10/7/10, replacing the earlier illustrative rounding of 41/10/7/11 for this method. No budget, scoring rule or proportions approved. Only plan.md edited by agent.
 
 ## Current handoff
 
-**Confirm the three remaining Milestone 1 decisions** against [the audit](metadata_audit.md#full-image-coverage) and [review boundaries](metadata_audit.md#review-boundaries). Proposed scope retains the recorded 0.2–19.0 range, uses the approved working visibility and A-first AO mapping with explicit clinical limitations, and reports patient-level counts and 95% intervals with sparse groups exploratory. On owner approval record the contract and close Milestone 1 only. No split or training.
+**Review owner’s saved Cells 4–6 in [02_patient_partition.ipynb](notebooks/02_patient_partition.ipynb).** Reuse Cells 1–3 (`patient_flags`, `patient_support`, `df`) from the private CSV. Compare `overlap`, SH-II support and `feasibility` with the log. Discuss practice budget, score-independent view selection and patient targets before any assignments. No split files, weights or training.
