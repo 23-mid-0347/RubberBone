@@ -4,9 +4,11 @@
 
 **Scope.** Saved notebook evidence through Cell 94 and an independent local archive scan. A view is one image. Patient counts are distinct within each row and can overlap. Counts are before any partition. Verified means reproduced from local annotations or checked against saved notebook outputs. Owner decisions are explicitly marked. The approved contract below supersedes historical alternatives.
 
-**Key result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
+**V1 result.** Of 20,327 views, 19,660 qualify for the binary visibility task. The primary cohort contains 4,467 positive views. Scenario A has 2,564 supported views. Scenario E adds 741 deferred views. Another 139 are candidates for evaluating rejection and 1,023 remain unassigned. These are annotation counts, with no model performance or clinical validation implied.
 
-**Milestone 2 investigation.** The [five-label feasibility report](morphology_feasibility.md) evaluates a candidate replacement for the v1 subtype task. Its 4,263 screened views have different roles and label IDs. All audit totals and decisions below remain v1 unless explicitly revised.
+## Data contract v2
+
+The owner approved the five-label direction. Keep v1 age, educational references, visibility and patient protections. Replace the v1 single-label task with the [five-family mapping and conservative screen](morphology_feasibility.md#ao-mapping-and-local-support). Use exact complete AO sets on frontal/lateral primary positives with no conflicting raw study-side AO strings. Report per-label metrics and macro F1, including exploratory greenstick. No external YOLO in scoring or practice. [Local v2 results](benchmark_v2.md) confirm 4,263 views and 2,237 patients and account for 204 other positives. The v1 subtype policies and roles below are historical.
 
 ## Data contract v1
 
@@ -302,6 +304,7 @@ Positions count all cells from one in [01_metadata_audit.ipynb](notebooks/01_met
 | 202–205 | Cells 87–90. Part 1 listing, cohort coverage, decoding and duplicate checks with `availability_summary`, `checks` and `duplicate_groups` |
 | 207–210 | Cells 91–94. All-archive checksums, coverage, decoded pixels and exact duplicates via `parts`, `all_stems`, `all_checks` and `by_hash` |
 | 212 | Private v1 export to `data/processed/partition_input_v1.csv`. Already created with exclusive write mode. Does not include raw AO. |
+| 213–218 | V2 support, roles and private export. See [results](benchmark_v2.md). |
 
 ## Review boundaries
 

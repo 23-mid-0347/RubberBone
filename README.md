@@ -1,10 +1,10 @@
 # RubberBone
 
-A local pediatric wrist X-ray classification study project. See the [project plan and handoff](plan.md#current-handoff), [metadata audit](metadata_audit.md) and [AO inventory](ao_inventory.md). The educational workflow uses two independent ResNet18 classifiers and begins subtype development with Scenario A.
+A local pediatric wrist X-ray classification study project. See the [project plan and handoff](plan.md#current-handoff), [metadata audit](metadata_audit.md) and [AO inventory](ao_inventory.md). The educational workflow uses two independent ResNet18 classifiers for visibility and five overlapping morphology labels.
 
 ## Dataset status
 
-Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v1) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. Milestone 2 is reviewing [five-label morphology feasibility](morphology_feasibility.md) before assigning patients. The candidate keeps visibility prediction, expands subtype coverage and leaves external YOLO outside the benchmark. No training has started.
+Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v2) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. The [v2 benchmark](benchmark_v2.md) is frozen. Both ResNet18 models trained locally. See [validation results and limitations](training_v2.md) and [executed notebook](notebooks/03_resnet18.ipynb). External YOLO is deferred. Locked testing has not started.
 
 ## Local environment
 

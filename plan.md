@@ -8,8 +8,8 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 |---|---|---|
 | 0 | Local setup | Complete |
 | 1 | Establish the data contract | Complete · Data contract v1 approved |
-| 2 | Prevent leakage and create a reproducible benchmark | In progress · five-label review complete, scope pending |
-| 3 | Transfer learning and selective fine-tuning on the M5 | Not started |
+| 2 | Prevent leakage and create a reproducible benchmark | Complete · v2 frozen |
+| 3 | Transfer learning and selective fine-tuning on the M5 | Complete · validation only |
 | 4 | Save, reload and recover | Not started |
 | 5 | Evaluate reliability and model errors | Not started |
 | 6 | Package inference | Not started |
@@ -24,6 +24,9 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 | Entry point | Use |
 |---|---|
+| [Training notebook](notebooks/03_resnet18.ipynb) · [Results](training_v2.md) | Sections 1–7. Private checkpoints and graphs in `artifacts/m3/`. Read-only manifests in `data/processed/frozen_v2/` |
+| [V2 benchmark](benchmark_v2.md) | Audit positions 213–218 and partition positions 13–20, trial results and checksums |
+| [Morphology guide](morphology_guide.md) | Owner-run audit Cells 96–98, tested outside Jupyter |
 | [Five-label feasibility](morphology_feasibility.md) | Verified source mapping, cohort counts, detector provenance and proposed architecture changes |
 | [Metadata audit](metadata_audit.md) | Aggregate findings, cohort filters, historical alternatives, limitations and [notebook map](metadata_audit.md#notebook-map) |
 | [Remaining metadata guide](age_audit_guide.md) | Owner-run Cells 83–86 and interpretation |
@@ -38,34 +41,19 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 ## Approved architecture and decisions
 
-**Pending alternative.** [Five-label review](morphology_feasibility.md) proposes replacing only the subtype classifier and reworking its evaluation. External YOLO excluded from benchmark and protected practice. The decisions below remain v1.
+**Active [Data Contract v2](metadata_audit.md#data-contract-v2).** External YOLO deferred. Keep protected practice and benchmark independent of it.
 
 - **Input and routing.** Use pixels from one unseen curated view. No reference boxes, metadata, filenames or known fracture status enter prediction. Train two independent classifiers. Stage 1 returns “no visible fracture on this view”, abstains, or routes a confident positive to Stage 2. If Stage 2 withholds a subtype, preserve the positive visibility result.
-- **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. Use two independent torchvision ImageNet-pretrained ResNet18 instances. Keep frozen batch normalization statistics fixed. If validation warrants fine-tuning, start with `layer4` and the head, using a smaller learning rate for pretrained parameters. No weights fetched or model trained.
+- **Training strategy.** Start each classifier with a pretrained CNN, train its new head first and fine-tune only if validation warrants it. Use two independent torchvision ImageNet-pretrained ResNet18 instances. Keep frozen batch normalization statistics fixed. If validation warrants fine-tuning, start with `layer4` and the head, using a smaller learning rate for pretrained parameters. Official ImageNet weights verified. See Milestone 3.
 - **Stage 1.** Use per-view fracture annotation (0 = no visible fracture annotation, 1 = visible fracture annotation). Exclude 537 explicit uncertainty views and retain 130 AO-only group views for review. Include 598 unboxed companions among 6,213 negatives. The owner selected initial-tagged views without cast or metal tags as primary (10,292 views / 4,697 patients). Reserve the other 9,368 eligible views for secondary assessment. [Evidence and rationale](metadata_audit.md#stage-1-visibility)
-- **Stage 2 demo.** Start with A and three single-label radius IDs. Reconsider E only if validation suggests a need, particularly for minority classes. A requires a frontal or lateral primary positive with one box and one standalone supported radius code. E adds 741 screened multi-code views. A paired A/E experiment is optional. The approved IDs are 0 for `23r-M/2.1`, 1 for `23r-M/3.1` and 2 for `23r-E/2.1`. The v1 label mapping and eligibility rules are frozen. [Scenarios and tradeoffs](metadata_audit.md#stage-2-scenario-comparison)
-
-### Simplified eligibility and evaluation
-
-- Exclude two conflicting study-side views from Stage 2 only. Retain different wrists and flag same-wrist differences across studies. Keep multiple targets, unresolved extras and missing AO outside supported training. Set aside the conflicting unsupported reference.
-- Use one patient partition across roles and stages. Protect calibration, locked test and practice cases. Stage 1 validation F1 with sensitivity and specificity monitoring, Stage 2 A macro F1 before withholding. Report confusion matrices, accuracy, precision, recall and F1, including Stage 2 class-wise metrics and balanced accuracy.
-- Assess calibration and use simple probability thresholds chosen on calibration data. Temperature scaling is conditional. Coverage of 80% is exploratory. Measure direct and routed rejection separately, report misses, abstentions, correct final subtype rates, coverage and answered errors. See [approved evaluation policy](metadata_audit.md#approved-evaluation-policy).
+- **Stage 2.** Five independent sigmoid outputs with weighted BCEWithLogitsLoss. Use [mapping and screen](morphology_feasibility.md). Preserve overlapping labels. Greenstick exploratory. No box-specific attribution.
+- **Evaluation.** One patient partition across stages. Protect practice, calibration and locked test. Stage 1 validation F1 with sensitivity and specificity, Stage 2 macro F1 with per-label counts, precision, recall and F1. Assess direct and routed performance, withholding and coverage. Choose thresholds on calibration only. Use the v2 exploratory other references.
 
 ## Current progress
 
-**Milestone 1 is complete. Milestone 2 has started with feasibility planning.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
+**Milestones 0–3 complete. Validation only. Milestone 4 pending.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
 
-| Working population | Views | Patients | Status |
-|---|---:|---:|---|
-| Stage 1 primary positives | 4,467 | 2,334 | Source for Stage 2 |
-| A after conflict handling | 2,564 | 1,419 | Two views set aside |
-| E deferred | 3,305 | 1,775 | Includes all of A |
-| Unsupported candidates | 139 | 82 | Exploratory rejection references |
-| Unassigned | 1,023 | 543 | No subtype scoring |
-
-**A-first selection.** Use `stage2_populations["A"]` within the appropriate future patient partition. The audit table `stage2_roles` assigns subtype IDs to all 3,305 E views. Filtering only on a nonmissing ID would include the 741 deferred additions. Preserve their role separately.
-
-The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels agree. Of the primary positive patients, 82 span multiple evaluation roles. Stage 1 primary and secondary populations also share 815 patients. A future common patient partition must cover both stages and all roles. No patient allocation, split seed, model weights or trained checkpoints exist.
+**V2 support.** 4,263 screened views / 2,237 patients from 4,467 primary positives. 204 outside support reviewed. [V1 scenarios](metadata_audit.md#stage-2-scenario-comparison) and notebook 02 Cells 1–6 remain historical. Seed 2026 frozen under data/processed/frozen_v2/.
 
 ## Milestone 1 checklist
 
@@ -94,14 +82,23 @@ The pre-conflict comparison used 2,566 A and 3,307 E views. All shared labels ag
 - [x] Review owner’s saved Cells 4–6 for overlap, SH-II support and hypothetical practice budgets.
 
 - [x] Inspect full-image code, reproduce AO counts and check external detector release and splitting.
-- [ ] Decide whether broader morphology prediction is required in v1 or a future version before locking the benchmark.
-- [ ] If v1 unchanged, obtain owner decision on proposed 30 practice patients, 60/15/10/15 targets and one-view scoring before assignment. No proportions have been approved.
+- [x] Owner approved the five-label direction and YOLO deferral.
+- [x] Execute and verify audit Cells 96–100 locally.
+- [x] Rebuild roles, overlap, practice trial, similarity checks and trial manifests.
+- [x] Owner approved the benchmark. Frozen manifests verified.
+
+## Milestone 3 checklist
+
+- [x] Verify official weights, image range, aspect ratio, padding and patient membership. Full-view inputs only.
+- [x] Check tiny-batch learning, finite gradients and frozen statistics. Train both heads and selectively tune layer4.
+- [x] Compare validation F1 to baselines. Record class-wise limitations, best and last states, CPU cached-feature checks and graphs.
+- [ ] Future Milestone 4 requires raw-input parity and resume verification after approval.
 
 ## Later milestones
 
 The following are planning constraints and proposals. They do not authorize execution.
 
-- **Benchmark.** Split patients before augmentation. Proposed proportions are 65% training, 15% validation, 10% calibration and 10% test, subject to support and a separate practice pool. Save manifests, seed and checksums. Check duplicates and leakage. Use one score-independent view per patient for primary analysis and patient-aware uncertainty for all-view results.
+- **Benchmark.** Split patients before augmentation. Use frozen v2 only. Save manifests, seed and checksums. Check duplicates and leakage. Use one score-independent view per patient for primary analysis and patient-aware uncertainty for all-view results.
 - **Training and reliability.** Verify image range, aspect ratio, padding and box alignment. Proposed starting point is 224 pixels, float32, small batches and MPS with CPU fallback. Validate gradients and tiny-sample overfitting. Keep frozen batch normalization fixed. Compare checkpoints using validation only. Save best and resumable states with label order, preprocessing and calibration. Verify fresh-process recovery. Select thresholds on calibration data and reserve test for a locked comparison.
 - **Evaluation and delivery.** Report answered-case errors and coverage. Random withholding at matched coverage is an optional comparison. Examine subgroup reliability, unsupported referrals, attribution sanity checks and shortcut risks. Package identical inference and preprocessing. Keep references hidden until answer submission. Ground any later chatbot in approved evidence, test abstention and privacy, and check licensing and costs before release.
 
@@ -148,6 +145,12 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Hybrid feasibility completed.** [Report](morphology_feasibility.md) supersedes earlier uncertainty about the mapping and weight listing. Verified six upstream source files, reconstructed all 18 codes and joined local metadata read-only. Proposed screen 4,263 views / 2,237 patients, greenstick 51, SH-II 144. Detector split is image-based. Seven files listed, licensing and patient provenance need resolution. Updated README.md, metadata_audit.md, ao_inventory.md, plan.md and added the report. No notebook, data, seed, model or contract change. Repeat roles, support and allocation planning if scope changes.
 
+- **V2 adopted.** Owner chose the five-label approach. Use the conservative screen as the working rule, subject to saved notebook review. Added morphology_guide.md and updated plan.md, README.md, morphology_feasibility.md and metadata_audit.md. Ran all three guide cells locally using existing metadata. Reproduced 795 multi-label views, 418 patients spanning families and 204 remaining positives. No notebook edits, exports, assignments, weights or training. V1 support and split feasibility must be rebuilt for v2.
+
+- **Owner delegated local implementation.** Executed new sections of both notebooks with project Jupyter kernels. [Benchmark report](benchmark_v2.md) records all checks, failed coarse heuristic, revised similarity screen, practice compromise, counts and limitations. Updated plan, README and metadata audit. Fixed thumbnail cell indentation and pandas factorization input before successful execution. No previous nonempty cells changed. Repeat if inputs, rules or allocation change.
+
+- **Owner approved benchmark and training.** Froze both byte-identical candidate manifests and rechecked SHA-256 and membership. Created and executed notebook 03 in local project kernels. [Training report](training_v2.md) records settings, probe checks, corrected BN verification, hashes and graphs. F1 .789 visibility and .418 direct morphology macro. Overfitting, sparse greenstick and poor Salter II precision remain. No threshold tuning, test evaluation or training rerun needed. Updated plan, benchmark report and README.
+
 ## Current handoff
 
-**Review [proposed five-label screen](morphology_feasibility.md#ao-mapping-and-local-support) with owner before adopting v2.** Decide combined complete/transverse label, strict conflict screen and exploratory greenstick status. Keep external YOLO out of protected evaluation. If approved, next owner notebook work would use `primary` and full AO study-side metadata from [01_metadata_audit.ipynb](notebooks/01_metadata_audit.ipynb) to verify revised roles before replacing any v1 assumptions in notebook 02. Stop at scope decision. No patient assignment, downloads or training.
+**Next, after owner authorization, verify Milestone 4 recovery.** Use [03_resnet18.ipynb](notebooks/03_resnet18.ipynb) sections 1–4 and 7 and [checkpoint inventory](training_v2.md#verification). Preserve artifacts before any rerun. Check fresh raw-view inference against the cached validation path and isolated optimizer resume. Keep calibration, test and practice sealed. Stop before reliability evaluation.
