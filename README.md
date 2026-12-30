@@ -6,6 +6,10 @@ A local pediatric wrist X-ray classification study project. See the [project pla
 
 Milestone 1 is complete. The [approved data contract](metadata_audit.md#data-contract-v2) covers the full recorded age range of 0.2–19.0 years. The project uses dataset-derived labels for educational practice without independent clinical adjudication. The [v2 benchmark](benchmark_v2.md) is frozen. Both ResNet18 models trained locally. See [validation results and limitations](training_v2.md) and [executed notebook](notebooks/03_resnet18.ipynb). Both models passed local raw-image inference and checkpoint recovery checks. See the [recovery report](recovery_v2.md). The [locked reliability evaluation](reliability_v2.md) documents calibrated probabilities and weak morphology decision reliability.
 
+## Local inference
+
+Run calibrated prediction from a curated grayscale PNG. The [local inference guide](inference_v2.md) covers the CLI, artifact layout and parity checks. Morphology requires explicit experimental opt-in.
+
 ## Local environment
 
 Verified on Apple M5, 16 GB RAM, macOS 26.7.2 (arm64):
