@@ -11,7 +11,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | 2 | Prevent leakage and create a reproducible benchmark | Complete · v2 frozen |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Complete · validation only |
 | 4 | Save, reload and recover | Complete |
-| 5 | Evaluate reliability and model errors | Not started |
+| 5 | Evaluate reliability and model errors | Complete · locked test reported |
 | 6 | Package inference | Not started |
 | 7 | FastAPI, storage and attempts | Not started |
 | 8 | Practice interface, only when delegated | Not started |
@@ -24,6 +24,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 | Entry point | Use |
 |---|---|
+| [Reliability notebook](notebooks/05_reliability.ipynb) · [Report](reliability_v2.md) | Frozen calibration, locked test, error intervals and graphs |
 | [Recovery notebook](notebooks/04_recovery.ipynb) · [Report](recovery_v2.md) | Raw inference parity and isolated optimizer recovery |
 | [Training notebook](notebooks/03_resnet18.ipynb) · [Results](training_v2.md) | Sections 1–7. Private checkpoints and graphs in `artifacts/m3/`. Read-only manifests in `data/processed/frozen_v2/` |
 | [V2 benchmark](benchmark_v2.md) | Audit positions 213–218 and partition positions 13–20, trial results and checksums |
@@ -52,7 +53,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 ## Current progress
 
-**Milestones 0–4 complete. Validation only. Milestone 5 pending.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
+**Milestones 0–5 complete. Locked test reported.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
 
 **V2 support.** 4,263 screened views / 2,237 patients from 4,467 primary positives. 204 outside support reviewed. [V1 scenarios](metadata_audit.md#stage-2-scenario-comparison) and notebook 02 Cells 1–6 remain historical. Seed 2026 frozen under data/processed/frozen_v2/.
 
@@ -98,6 +99,12 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 - [x] Verify both raw-image pipelines against cached validation logits.
 - [x] Restore both last checkpoints with optimizer and RNG state. Replay one isolated CPU update and verify original hashes.
 - [x] Save executed notebook and document checks and limitations.
+
+## Milestone 5 checklist
+
+- [x] Fit both calibrators on designated representatives and freeze coefficients and decision thresholds before test.
+- [x] Run raw-image test inference on primary, secondary, supported and exploratory other-reference representatives.
+- [x] Record probability scores, direct/routed errors, uncertainty and graphs. Flag morphology issuance failure for packaging.
 
 ## Later milestones
 
@@ -158,6 +165,8 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Milestone 4 complete.** Pushed c8eb84c before starting. Ran all four recovery notebook sections locally. Raw MPS logits matched cached logits exactly across 703 and 342 representatives. CPU optimizer replay matched exactly for both models. Original checkpoint digests passed. Added recovery_v2.md and notebook 04. Full MPS continuation was not tested. No checkpoint replacements or new performance claims.
 
+- **Milestone 5 complete.** Pushed Milestone 4 as d3f086a. Fit and froze calibration before test decoding. [Report](reliability_v2.md) records probability scores, patient intervals, coverage and morphology failure modes. Both Brier scores improved on primary tasks. Routed morphology exact-set error 132/197. No test tuning. Added notebook, report and README link. Preserve the calibration JSON and checkpoint pairing.
+
 ## Current handoff
 
-**Milestone 5 pending authorization.** Start from the [training report](training_v2.md) and [recovery notebook](notebooks/04_recovery.ipynb). Use frozen v2 and the best checkpoint files under artifacts/m3. Define calibration and reliability criteria before opening the locked test. Preserve protected practice cases.
+**Milestone 6 pending authorization.** Use [05_reliability.ipynb](notebooks/05_reliability.ipynb) sections 1–3 and [results](reliability_v2.md) for packaging decisions. Keep morphology predictions experimental under the evaluated cutoff. Validate preprocessing and artifact pairing before exposing results.
