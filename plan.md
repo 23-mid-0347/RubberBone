@@ -10,7 +10,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 | 1 | Establish the data contract | Complete · Data contract v1 approved |
 | 2 | Prevent leakage and create a reproducible benchmark | Complete · v2 frozen |
 | 3 | Transfer learning and selective fine-tuning on the M5 | Complete · validation only |
-| 4 | Save, reload and recover | Not started |
+| 4 | Save, reload and recover | Complete |
 | 5 | Evaluate reliability and model errors | Not started |
 | 6 | Package inference | Not started |
 | 7 | FastAPI, storage and attempts | Not started |
@@ -24,6 +24,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 | Entry point | Use |
 |---|---|
+| [Recovery notebook](notebooks/04_recovery.ipynb) · [Report](recovery_v2.md) | Raw inference parity and isolated optimizer recovery |
 | [Training notebook](notebooks/03_resnet18.ipynb) · [Results](training_v2.md) | Sections 1–7. Private checkpoints and graphs in `artifacts/m3/`. Read-only manifests in `data/processed/frozen_v2/` |
 | [V2 benchmark](benchmark_v2.md) | Audit positions 213–218 and partition positions 13–20, trial results and checksums |
 | [Morphology guide](morphology_guide.md) | Owner-run audit Cells 96–98, tested outside Jupyter |
@@ -51,7 +52,7 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 
 ## Current progress
 
-**Milestones 0–3 complete. Validation only. Milestone 4 pending.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
+**Milestones 0–4 complete. Validation only. Milestone 5 pending.** The audit covers 20,327 views from 6,091 patients. CSV and XML match one-to-one. Visibility agrees with box presence throughout. Saved notebook verified through position 210. [All four archives](metadata_audit.md#full-image-coverage) cover all 20,327 views, including all 2,564 A views.
 
 **V2 support.** 4,263 screened views / 2,237 patients from 4,467 primary positives. 204 outside support reviewed. [V1 scenarios](metadata_audit.md#stage-2-scenario-comparison) and notebook 02 Cells 1–6 remain historical. Seed 2026 frozen under data/processed/frozen_v2/.
 
@@ -92,7 +93,11 @@ A zero-cost, owner-led ML portfolio project for practicing pediatric wrist X-ray
 - [x] Verify official weights, image range, aspect ratio, padding and patient membership. Full-view inputs only.
 - [x] Check tiny-batch learning, finite gradients and frozen statistics. Train both heads and selectively tune layer4.
 - [x] Compare validation F1 to baselines. Record class-wise limitations, best and last states, CPU cached-feature checks and graphs.
-- [ ] Future Milestone 4 requires raw-input parity and resume verification after approval.
+## Milestone 4 checklist
+
+- [x] Verify both raw-image pipelines against cached validation logits.
+- [x] Restore both last checkpoints with optimizer and RNG state. Replay one isolated CPU update and verify original hashes.
+- [x] Save executed notebook and document checks and limitations.
 
 ## Later milestones
 
@@ -151,6 +156,8 @@ The following are planning constraints and proposals. They do not authorize exec
 
 - **Owner approved benchmark and training.** Froze both byte-identical candidate manifests and rechecked SHA-256 and membership. Created and executed notebook 03 in local project kernels. [Training report](training_v2.md) records settings, probe checks, corrected BN verification, hashes and graphs. F1 .789 visibility and .418 direct morphology macro. Overfitting, sparse greenstick and poor Salter II precision remain. No threshold tuning, test evaluation or training rerun needed. Updated plan, benchmark report and README.
 
+- **Milestone 4 complete.** Pushed c8eb84c before starting. Ran all four recovery notebook sections locally. Raw MPS logits matched cached logits exactly across 703 and 342 representatives. CPU optimizer replay matched exactly for both models. Original checkpoint digests passed. Added recovery_v2.md and notebook 04. Full MPS continuation was not tested. No checkpoint replacements or new performance claims.
+
 ## Current handoff
 
-**Next, after owner authorization, verify Milestone 4 recovery.** Use [03_resnet18.ipynb](notebooks/03_resnet18.ipynb) sections 1–4 and 7 and [checkpoint inventory](training_v2.md#verification). Preserve artifacts before any rerun. Check fresh raw-view inference against the cached validation path and isolated optimizer resume. Keep calibration, test and practice sealed. Stop before reliability evaluation.
+**Milestone 5 pending authorization.** Start from the [training report](training_v2.md) and [recovery notebook](notebooks/04_recovery.ipynb). Use frozen v2 and the best checkpoint files under artifacts/m3. Define calibration and reliability criteria before opening the locked test. Preserve protected practice cases.
