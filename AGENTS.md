@@ -4,7 +4,8 @@ Assume the owner starts a fresh chat after each task. Read `plan.md` completely 
 
 ## Scope
 
-- The owner writes ML code in local Jupyter and most application code. Answer questions directly. Review by pointing to issues and suggesting focused fixes. Edit code or notebooks only when delegated.
+- The agent implements and tests each approved stage. Ask the owner about feature scope, architecture and tool choices before planning. Summarize agreed decisions, get approval before building and pause after each stage for review. Report changes and verification concisely.
+- Before any LangChain implementation, consult current official documentation, share relevant links, recommended practices, tradeoffs and proposed dependencies with the owner, then await approval.
 - Stop at the requested task. A next step in the plan does not authorize implementation, milestone advancement, installation, downloads, training, deployment or spending. Default to zero cost and local tools.
 - Keep original data unchanged. Keep secrets, identifiers, images, private notes, case-level notebook outputs and checkpoints out of Git and handoffs. Never send case data to external AI providers.
 - Follow the latest architecture decision in `plan.md` when discussing models. Preserve the distinction between approved training strategy and proposed backbones. Fetch pretrained weights only when explicitly authorized.

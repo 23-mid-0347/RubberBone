@@ -34,7 +34,7 @@ The owner reported using [GRAZPEDWRI-DX v2](https://figshare.com/articles/datase
 
 ### Age and recorded gender
 
-Saved [Cells 83–86](age_audit_guide.md) matched the local CSV/XML rerun. All 20,327 ages parsed. The median across views is 11.2 years. There are 73 views at age 18 or above, including 35 in Stage 1 primary and two in A. All remain eligible under the age policy. All 10,842 study-side groups have a consistent age. Across studies 1,378 patients have multiple ages. The recorded gender field is stable within all 6,091 patients. Preserve F, M and the rare O value without inferring its meaning. Avoid reporting outcomes for tiny subgroups.
+Saved [Cells 83–86](notebooks/01_metadata_audit.ipynb) matched the local CSV/XML rerun. All 20,327 ages parsed. The median across views is 11.2 years. There are 73 views at age 18 or above, including 35 in Stage 1 primary and two in A. All remain eligible under the age policy. All 10,842 study-side groups have a consistent age. Across studies 1,378 patients have multiple ages. The recorded gender field is stable within all 6,091 patients. Preserve F, M and the rare O value without inferring its meaning. Avoid reporting outcomes for tiny subgroups.
 
 Stage 1 primary median ages per view are 12.2 for negatives and 10.0 for positives. A medians in ID order are 10.45, 9.5 and 11.0. These are distribution checks. Repeated views give some patients more weight.
 
@@ -258,13 +258,13 @@ Local SHA-256 fingerprints for reproducibility
 
 ## Full image coverage
 
-The owner supplied Parts 2–4. The [combined checks](image_audit_guide.md#all-four-archives) ran locally outside Jupyter. All four release MD5 values matched. Parts 1–4 contain 5,031, 5,143, 4,842 and 5,311 PNGs respectively. The 20,327 distinct stems exactly matched the CSV and XML across 6,091 patients. This covers all 10,292 primary views, all 2,564 Scenario A views including 115 SH-II views from 69 patients, and all 139 unsupported candidates.
+The owner supplied Parts 2–4. The [combined checks](notebooks/01_metadata_audit.ipynb) ran locally outside Jupyter. All four release MD5 values matched. Parts 1–4 contain 5,031, 5,143, 4,842 and 5,311 PNGs respectively. The 20,327 distinct stems exactly matched the CSV and XML across 6,091 patients. This covers all 10,292 primary views, all 2,564 Scenario A views including 115 SH-II views from 69 patients, and all 139 unsupported candidates.
 
 All 20,327 decoded as Pillow `I;16`. Zero processing failures, constant images or invalid fracture box bounds. Across all four parts there were zero repeated hashes of mode, size and decoded pixels. This check does not detect altered near-duplicates or validate clinical attribution. Repeat if inputs change. Saved Cells 91–94 matched the independent scan.
 
 ## Part 1 image availability
 
-The local [image audit](image_audit_guide.md) uses the original Part 1 ZIP listing before any lookup by stem. All 5,031 PNG entries have unique stems in the CSV. The remaining 15,296 CSV views are in Parts 2–4. The following table preserves the original Part 1 comparison.
+The local [image audit](notebooks/01_metadata_audit.ipynb) uses the original Part 1 ZIP listing before any lookup by stem. All 5,031 PNG entries have unique stems in the CSV. The remaining 15,296 CSV views are in Parts 2–4. The following table preserves the original Part 1 comparison.
 
 | Group | Eligible views | Local views | Local patients |
 |---|---:|---:|---:|

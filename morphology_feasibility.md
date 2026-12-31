@@ -2,7 +2,7 @@
 
 [Plan](plan.md) · [Contract v1](metadata_audit.md#data-contract-v1) · [AO inventory](ao_inventory.md)
 
-**Five-label direction approved.** [Reproduce the working screen](morphology_guide.md). Keep the independent binary visibility ResNet18. Adapt the full-image ResNet18 to predict five overlapping AO families on primary positive views. Report greenstick as exploratory. Do not use external YOLO for routing, protected practice, calibration or benchmark scores. No models were run.
+**Five-label direction approved.** [Reproduce the working screen](notebooks/01_metadata_audit.ipynb). Keep the independent binary visibility ResNet18. Adapt the full-image ResNet18 to predict five overlapping AO families on primary positive views. Report greenstick as exploratory. Do not use external YOLO for routing, protected practice, calibration or benchmark scores. No models were run.
 
 ## Source audit
 
